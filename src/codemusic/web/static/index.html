@@ -1,0 +1,3360 @@
+<!doctype html>
+<html lang="en" data-theme="session">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>beatcoden — Turn code into music</title>
+  <meta name="description" content="Paste code or open a file and hear it as a track. Each language gets its own genre, and code quality shapes the sound. The same code always gives the same track.">
+  <meta name="theme-color" content="#1e262b">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="beatcoden">
+  <meta property="og:title" content="beatcoden — Turn code into music">
+  <meta property="og:description" content="Paste code, hear it as a track. 40+ languages, each with its own genre. Same code, same track.">
+  <meta property="og:url" content="__PUBLIC_ORIGIN__/">
+  <meta property="og:image" content="__PUBLIC_ORIGIN__/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="beatcoden logo above the studio’s code editor and note timeline">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="beatcoden — Turn code into music">
+  <meta name="twitter:description" content="Paste code, hear it as a track. 40+ languages, each with its own genre. Same code, same track.">
+  <meta name="twitter:image" content="__PUBLIC_ORIGIN__/og.png">
+  <link rel="icon" type="image/svg+xml" href="/beatcoden-icon.svg">
+  <style>
+    @font-face {
+      font-family: "IBM Plex Sans";
+      src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+      font-weight: 100 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+      font-weight: 100 800;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("/fonts/jetbrains-mono-cyrillic-wght-normal.woff2") format("woff2");
+      font-weight: 100 800;
+      font-display: swap;
+      unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+    @font-face {
+      font-family: "Space Grotesk";
+      src: url("/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
+      font-weight: 300 700;
+      font-display: swap;
+    }
+
+    /* Light studio palette */
+    :root,
+    [data-theme="field"] {
+      --chassis: #e6e9ed;
+      --panel: #f6f7fa;
+      --recess: #dee3e9;
+      --seam: #c6cdd6;
+      --seam-strong: #8e8a7f;
+      --ink: #141517;
+      --ink-muted: #52504a;
+      --keycap: #f8f7f3;
+      --keycap-hover: #ffffff;
+      --keycap-bevel: #b5b1a6;
+      --accent: #42d7b5;
+      --accent-ink: #21130d;
+      --accent-bevel: #177e6b;
+      --focus-ring: var(--accent);
+      --oled-bg: #101113;
+      --oled-surface: #17191c;
+      --oled-seam: #292c32;
+      --oled-ink: #f2f1ec;
+      --oled-muted: #8b8f98;
+      --sig-ok: #26d07c;
+      --sig-info: #38bdf8;
+      --sig-warn: #f59e0b;
+      --sig-err: #ff453a;
+      --signal-ink: #b1efdf;
+      --transport-bg: #10141c;
+      --transport-seam: #354050;
+      --scope-bg: #101216;
+      --scope-trace: var(--accent);
+      --roll-bg: #101620;
+      --roll-grid: #28333f;
+      --roll-major: #425160;
+      --roll-section: #253e42;
+      --roll-section-alt: #354052;
+      --roll-label: #acb9ca;
+      --roll-heading: var(--oled-ink);
+      --roll-playhead: var(--oled-ink);
+      --note-function: #38bdf8;
+      --note-clean: #26d07c;
+      --note-branch: #f59e0b;
+      --note-error: #ff453a;
+      --played-line: var(--note-clean);
+      --syntax-keyword: #ff9578;
+      --syntax-string: #a5d6ff;
+      --syntax-number: #fcd34d;
+      --syntax-comment: #949eac;
+      --syntax-function: #7ee787;
+      --syntax-name: #d7adff;
+      --syntax-operator: #b7c5d3;
+      --radius: 4px;
+      --key-shadow: none;
+      --cta-shadow: none;
+    }
+
+    /* Grid: dark modular DAW palette with warm charcoal panels and burning orange accents */
+    [data-theme="grid"] {
+      color-scheme: dark;
+      --chassis: #1a1b1d;
+      --panel: #25272a;
+      --recess: #161719;
+      --seam: #3a3d42;
+      --seam-strong: #52565e;
+      --ink: #eef0f2;
+      --ink-muted: #a6abb3;
+      --keycap: #2e3136;
+      --keycap-hover: #383c42;
+      --keycap-bevel: #111214;
+      --accent: #ff5a1f;
+      --accent-ink: #160903;
+      --accent-bevel: #b8390c;
+      --focus-ring: #ff7a3d;
+      --oled-bg: #131416;
+      --oled-surface: #1b1d20;
+      --oled-seam: #2f3238;
+      --oled-ink: #f2f4f6;
+      --oled-muted: #9fa5ae;
+      --sig-ok: #45d483;
+      --sig-info: #46a8ff;
+      --sig-warn: #ff9f2e;
+      --sig-err: #ff495c;
+      --signal-ink: #ffb088;
+      --transport-bg: #18191c;
+      --transport-seam: #454952;
+      --scope-bg: #121315;
+      --scope-trace: #ff6b2b;
+      --roll-bg: #141618;
+      --roll-grid: #292c31;
+      --roll-major: #464b54;
+      --roll-section: #4a2819;
+      --roll-section-alt: #282d34;
+      --roll-label: #a9afb8;
+      --roll-heading: #f5f7f9;
+      --roll-playhead: #ff5a1f;
+      --note-function: #46a8ff;
+      --note-clean: #45d483;
+      --note-branch: #ff9f2e;
+      --note-error: #ff495c;
+      --played-line: #ff5a1f;
+      --syntax-keyword: #ff8a4c;
+      --syntax-string: #8ee5b3;
+      --syntax-number: #ffd166;
+      --syntax-comment: #8e95a0;
+      --syntax-function: #6cb8ff;
+      --syntax-name: #e2a8ff;
+      --syntax-operator: #c4cad3;
+      --radius: 3px;
+      --key-shadow: none;
+      --cta-shadow: none;
+    }
+
+    /* Session uses a light sequencer grid within a neutral studio frame. */
+    [data-theme="session"] {
+      --chassis: #cdd1d3;
+      --panel: #e8eaeb;
+      --recess: #d7dadc;
+      --seam: #aab1b6;
+      --seam-strong: #7e8a91;
+      --ink: #1b2429;
+      --ink-muted: #46545d;
+      --keycap: #f0f1f2;
+      --keycap-hover: #ffffff;
+      --accent: #f5a46f;
+      --accent-ink: #2b1c16;
+      --accent-bevel: #995435;
+      --focus-ring: #97502f;
+      --oled-bg: #1e262b;
+      --oled-surface: #283239;
+      --oled-seam: #3e4a53;
+      --oled-ink: #f1f4f4;
+      --oled-muted: #b0bec6;
+      --sig-ok: #93dfc4;
+      --sig-info: #9dc8ff;
+      --sig-warn: #ffd094;
+      --sig-err: #ff9aab;
+      --signal-ink: #f9c9ad;
+      --transport-bg: #272e33;
+      --transport-seam: #546067;
+      --scope-bg: #dfe5e7;
+      --scope-trace: #985031;
+      --roll-bg: #e9edef;
+      --roll-grid: #c4cdd1;
+      --roll-major: #a0afb7;
+      --roll-section: #eec1a6;
+      --roll-section-alt: #c6d3da;
+      --roll-label: #3a4b55;
+      --roll-heading: #2b3840;
+      --roll-playhead: #985031;
+      --note-function: #4774b0;
+      --note-clean: #32816d;
+      --note-branch: #99610e;
+      --note-error: #b23c57;
+      --played-line: #f5a46f;
+      --syntax-keyword: #ffa881;
+      --syntax-string: #bae2d6;
+      --syntax-number: #ffd29b;
+      --syntax-comment: #a9bac4;
+      --syntax-function: #9fc5ff;
+      --syntax-name: #dcbcf0;
+      --syntax-operator: #c8d1d6;
+      --radius: 2px;
+    }
+
+    /* Wavetable: cyber-synthesizer obsidian-slate with neon cyan & cyber-lime signal */
+    [data-theme="wavetable"] {
+      color-scheme: dark;
+      --chassis: #090d13;
+      --panel: #101721;
+      --recess: #0b1017;
+      --seam: #213044;
+      --seam-strong: #324863;
+      --ink: #e8f4fc;
+      --ink-muted: #93abc4;
+      --keycap: #16202e;
+      --keycap-hover: #1e2c3e;
+      --keycap-bevel: #06090e;
+      --accent: #00e5ff;
+      --accent-ink: #031920;
+      --accent-bevel: #0092a8;
+      --focus-ring: #47f0ff;
+      --oled-bg: #070b10;
+      --oled-surface: #0e151f;
+      --oled-seam: #1e2e42;
+      --oled-ink: #edf7ff;
+      --oled-muted: #8ea7c2;
+      --sig-ok: #8bff3a;
+      --sig-info: #00e5ff;
+      --sig-warn: #ffbe2e;
+      --sig-err: #ff3377;
+      --signal-ink: #8ff6ff;
+      --transport-bg: #0b111a;
+      --transport-seam: #294059;
+      --scope-bg: #060a0f;
+      --scope-trace: #8bff3a;
+      --roll-bg: #070c12;
+      --roll-grid: #152232;
+      --roll-major: #29415c;
+      --roll-section: #0d323e;
+      --roll-section-alt: #162439;
+      --roll-label: #8fb0cc;
+      --roll-heading: #e4f7ff;
+      --roll-playhead: #00e5ff;
+      --note-function: #00e5ff;
+      --note-clean: #8bff3a;
+      --note-branch: #ffbe2e;
+      --note-error: #ff3377;
+      --played-line: #8bff3a;
+      --syntax-keyword: #38e8ff;
+      --syntax-string: #9dff6b;
+      --syntax-number: #ffd166;
+      --syntax-comment: #7f98b2;
+      --syntax-function: #66b2ff;
+      --syntax-name: #ff77b7;
+      --syntax-operator: #b3c8de;
+      --radius: 2px;
+      --key-shadow: none;
+      --cta-shadow: none;
+    }
+
+    /* Spectrum: mastering analyzer neutral dark graphite with luminous gold, cyan & magenta bands */
+    [data-theme="spectrum"] {
+      color-scheme: dark;
+      --chassis: #131519;
+      --panel: #1c1f25;
+      --recess: #16181d;
+      --seam: #303540;
+      --seam-strong: #474e5e;
+      --ink: #f1f3f7;
+      --ink-muted: #a1a9ba;
+      --keycap: #252931;
+      --keycap-hover: #2f3440;
+      --keycap-bevel: #0d0f12;
+      --accent: #f5c451;
+      --accent-ink: #1a1405;
+      --accent-bevel: #a37b1d;
+      --focus-ring: #f7d277;
+      --oled-bg: #101216;
+      --oled-surface: #181b21;
+      --oled-seam: #2b303a;
+      --oled-ink: #f3f5f9;
+      --oled-muted: #9ba3b4;
+      --sig-ok: #4de097;
+      --sig-info: #4ad4ff;
+      --sig-warn: #f5c451;
+      --sig-err: #ff5c8a;
+      --signal-ink: #ffe08a;
+      --transport-bg: #14171c;
+      --transport-seam: #3b4252;
+      --scope-bg: #0f1116;
+      --scope-trace: #f5c451;
+      --roll-bg: #101318;
+      --roll-grid: #222630;
+      --roll-major: #394050;
+      --roll-section: #352d1d;
+      --roll-section-alt: #1b2833;
+      --roll-label: #a5aec0;
+      --roll-heading: #f5f7fb;
+      --roll-playhead: #f5c451;
+      --note-function: #4ad4ff;
+      --note-clean: #4de097;
+      --note-branch: #f5c451;
+      --note-error: #ff5c8a;
+      --played-line: #f5c451;
+      --syntax-keyword: #ff7aa8;
+      --syntax-string: #7de8b8;
+      --syntax-number: #f5c451;
+      --syntax-comment: #8e96a8;
+      --syntax-function: #62d6ff;
+      --syntax-name: #c7a6ff;
+      --syntax-operator: #b8c0cf;
+      --radius: 6px;
+      --key-shadow: none;
+      --cta-shadow: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    ::selection {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--oled-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--oled-seam); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--oled-muted); }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      background: var(--chassis);
+      color: var(--ink);
+      font: 14px/1.5 "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top machined chassis rail */
+    .rail {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      padding: 0.7rem 1.25rem;
+      background: var(--panel);
+      border-bottom: 1px solid var(--seam);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 100%;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 10rem;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .brand-tagline {
+      margin: 0;
+      padding-left: 0.9rem;
+      border-left: 1px solid var(--seam);
+      color: var(--ink-muted);
+      font: 500 0.85rem/1.3 "IBM Plex Sans", sans-serif;
+    }
+
+    .online-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      font: 500 0.72rem/1.2 "JetBrains Mono", monospace;
+    }
+    .online-count strong { color: var(--ink); }
+
+    .rail-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .theme-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.34rem 0.62rem;
+      border: 1px solid var(--seam);
+      border-radius: var(--radius);
+      background: var(--keycap);
+      color: var(--ink);
+      box-shadow: var(--key-shadow);
+      font: 500 0.78rem/1.15 "IBM Plex Sans", sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 80ms ease, background-color 120ms ease;
+    }
+
+    .keycap:hover { background: var(--keycap-hover); }
+    .keycap:active { transform: translateY(1px); box-shadow: none; }
+
+    .keycap-accent {
+      border-color: var(--seam-strong);
+      font-weight: 600;
+    }
+
+    .donate-link {
+      min-height: 2rem;
+      border-color: color-mix(in srgb, var(--seam) 70%, var(--accent));
+      background: color-mix(in srgb, var(--keycap) 88%, var(--accent));
+      font-weight: 600;
+    }
+
+    .donate-link:hover {
+      background: color-mix(in srgb, var(--keycap-hover) 80%, var(--accent));
+    }
+
+    .donate-link[hidden], .footer-donate[hidden] { display: none; }
+    .donate-icon { display: inline-block; line-height: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+      .donate-icon { transition: transform 0.2s ease; }
+      .donate-link:hover .donate-icon { transform: rotate(-12deg) scale(1.12); }
+    }
+    .footer-donate {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .footer-donate:hover { color: var(--ink); }
+
+    .github-link {
+      min-height: 2rem;
+      font-weight: 600;
+    }
+    .github-link svg { flex: none; }
+
+    @media (max-width: 480px) {
+      .rail {
+        gap: 0.65rem;
+        padding-inline: 0.85rem;
+      }
+
+      .rail-right {
+        width: 100%;
+        gap: 0.45rem;
+      }
+
+      .donate-link {
+        justify-content: center;
+        min-width: 2rem;
+        margin-inline-start: auto;
+        padding-inline: 0.35rem;
+      }
+
+      .donate-label { display: none; }
+
+      .github-link {
+        justify-content: center;
+        min-width: 2rem;
+        padding-inline: 0.35rem;
+      }
+
+      .github-label { display: none; }
+    }
+
+    /* Open the second grid column from zero so the editor moves with the panel. */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      align-items: start;
+      gap: 1rem;
+      width: 100%;
+      min-height: 0;
+      margin-inline: auto;
+      padding: clamp(0.75rem, 2vw, 1.5rem);
+    }
+
+    .bay {
+      min-width: 0;
+      padding: clamp(0.75rem, 1.8vw, 1.25rem);
+      background: var(--panel);
+      border: 1px solid var(--seam);
+      border-radius: var(--radius);
+    }
+
+    .track-bay:has(#track-result[hidden]) { display: none; }
+    .arrangement-slot { min-width: 0; overflow-x: clip; }
+    .arrangement-slot:has(#track-result[hidden]) { display: none; }
+    .track-bay:has(#track-result:not([hidden])) {
+      animation: arrangement-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    @keyframes arrangement-in {
+      from { opacity: 0; transform: translate(var(--arrangement-enter-x, 0px), var(--arrangement-enter-y, 0.65rem)); }
+      to { opacity: 1; transform: translate(0, 0); }
+    }
+
+    @media (min-width: 981px) {
+      html { scrollbar-gutter: stable; }
+      .workbench {
+        max-width: 100%;
+        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+        transition: grid-template-columns 420ms cubic-bezier(0.2, 0.7, 0.2, 1),
+          column-gap 420ms cubic-bezier(0.2, 0.7, 0.2, 1),
+          max-width 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .workbench:has(#track-result[hidden]) {
+        max-width: min(100%, 84rem);
+        grid-template-columns: minmax(0, 1.65fr) minmax(0, 0fr);
+        column-gap: 0;
+      }
+      .arrangement-slot:has(#track-result[hidden]) { display: block; }
+      .track-bay {
+        min-width: 21rem;
+        --arrangement-enter-x: 1rem;
+        --arrangement-enter-y: 0px;
+      }
+      /* Both panels reach the status bar; the code editor takes the free height. */
+      .workbench { align-content: stretch; align-items: stretch; }
+      #editor-deck, #track-form, .arrangement-slot { display: flex; flex-direction: column; }
+      #track-form { flex: 1 1 auto; gap: 0.75rem; }
+      .track-bay { flex: 1 1 auto; }
+      #track-form > .oled-frame { flex: 1 1 auto; display: flex; flex-direction: column; }
+      .oled-frame > .source-layers { flex: 1 1 auto; display: flex; flex-direction: column; }
+      .source-layers > textarea { flex: 1 1 auto; }
+    }
+
+    .bay.drag-over {
+      background: var(--recess);
+      outline: 2px dashed var(--accent);
+      outline-offset: -8px;
+    }
+
+    .bay-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .bay-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .bay-title label[for="source-text"],
+    .bay-heading {
+      margin: 0;
+      font: 600 1.05rem/1.2 "Space Grotesk", sans-serif;
+      letter-spacing: -0.01em;
+    }
+
+    .file-pill {
+      font: 500 0.74rem "JetBrains Mono", monospace;
+      color: color-mix(in srgb, var(--ink) 70%, var(--accent));
+      overflow-wrap: anywhere;
+    }
+    .file-pill:empty { display: none; }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 0;
+    }
+
+    select {
+      max-width: 100%;
+      padding: 0.34rem 0.55rem;
+      border: 1px solid var(--seam);
+      border-radius: var(--radius);
+      background: var(--keycap);
+      color: var(--ink);
+      box-shadow: var(--key-shadow);
+      font: 500 0.78rem "IBM Plex Sans", sans-serif;
+      cursor: pointer;
+    }
+
+    form {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    /* Recessed code editor */
+    .oled-frame {
+      background: var(--oled-bg);
+      color: var(--oled-ink);
+      border: 1px solid var(--seam-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .source-layers { position: relative; --line-gutter: 3rem; }
+    textarea, #syntax-preview {
+      display: block;
+      width: 100%;
+      min-height: 24rem;
+      padding: 0.9rem 1rem 0.9rem calc(1rem + var(--line-gutter, 0px));
+      border: 0;
+      background: var(--oled-bg);
+      color: var(--oled-ink);
+      caret-color: var(--accent);
+      font: 0.84rem/1.62 "JetBrains Mono", monospace;
+      tab-size: 4;
+      font-variant-ligatures: none;
+    }
+    textarea { position: relative; resize: vertical; }
+    #syntax-preview {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      white-space: pre;
+      overflow: hidden;
+      min-height: 0;
+      margin: 0;
+      isolation: isolate;
+    }
+    #syntax-preview::after { content: " "; }
+    #syntax-preview > .is-active { position: relative; }
+    #syntax-preview > .is-active::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      inset-inline-start: -0.55rem;
+      width: max(100vw, 100%);
+      height: 1.62em;
+      transform: translateY(-50%);
+      background: color-mix(in srgb, var(--played-line) 23%, transparent);
+      border-block: 1px solid color-mix(in srgb, var(--played-line) 27%, transparent);
+    }
+    #code-line-actions {
+      position: absolute;
+      top: 0;
+      inset-inline-start: 0;
+      width: var(--line-gutter, 0px);
+      overflow-y: auto;
+      scrollbar-width: none;
+      background: var(--oled-surface);
+      box-shadow: inset -1px 0 var(--oled-seam);
+      font: 0.84rem/1.62 "JetBrains Mono", monospace;
+    }
+    #code-line-buttons { position: relative; }
+    .source-line-number {
+      position: absolute;
+      inset-inline: 0;
+      height: 1lh;
+      padding: 0 0.45rem 0 0.2rem;
+      border: 0;
+      background: transparent;
+      color: var(--oled-muted);
+      font: 0.68rem/calc(0.84rem * 1.62) "JetBrains Mono", monospace;
+      text-align: right;
+    }
+    button.source-line-number {
+      color: var(--signal-ink);
+      cursor: pointer;
+    }
+    button.source-line-number::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0.38rem;
+      top: 50%;
+      transform: translateY(-50%);
+      border-block: 0.24rem solid transparent;
+      border-inline-start: 0.31rem solid currentColor;
+    }
+    button.source-line-number:hover, button.source-line-number:focus-visible {
+      background: var(--oled-seam);
+    }
+    .source-line-number.complex { box-shadow: inset 2px 0 var(--syntax-number); }
+    .source-line-number.fault { box-shadow: inset 2px 0 var(--sig-err); }
+    .source-line-number.is-active {
+      background: color-mix(in srgb, var(--played-line) 23%, var(--oled-surface));
+      color: var(--oled-ink);
+    }
+    .source-layers.highlighted textarea { background: transparent; color: transparent; }
+    .source-layers.highlighted textarea::selection {
+      background: color-mix(in srgb, var(--accent) 28%, transparent);
+      color: transparent;
+    }
+    @media (forced-colors: active) {
+      #syntax-preview { display: none; }
+      .source-layers.highlighted textarea { color: CanvasText; background: Canvas; }
+    }
+
+    @media (max-width: 600px) {
+      textarea { min-height: 14rem; }
+    }
+
+    /* Syntax highlight tokens inside OLED screen */
+    .token.keyword, .token.atrule, .token.directive, .token.opcode { color: var(--syntax-keyword); }
+    .token.string, .token.char, .token.attr-value, .token.regex { color: var(--syntax-string); }
+    .token.number, .token.boolean, .token.constant { color: var(--syntax-number); }
+    .token.comment, .token.prolog, .token.doctype { color: var(--syntax-comment); }
+    .token.function, .token.class-name, .token.builtin { color: var(--syntax-function); }
+    .token.property, .token.attr-name, .token.variable, .token.tag, .token.selector { color: var(--syntax-name); }
+    .token.operator, .token.punctuation { color: var(--syntax-operator); }
+
+    /* Primary trigger bar */
+    .trigger-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .generation-preview {
+      flex-basis: 100%;
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+      overflow-wrap: anywhere;
+    }
+
+    .github-import {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+    }
+    .github-import[hidden] { display: none; }
+    #github-url {
+      flex: 1 1 10rem;
+      min-width: 0;
+      padding: 0.34rem 0.55rem;
+      border: 1px solid var(--seam);
+      border-radius: var(--radius);
+      background: var(--recess);
+      color: var(--ink);
+      font: 0.78rem "JetBrains Mono", monospace;
+    }
+    #github-url[aria-invalid="true"] { border-color: var(--sig-err); }
+    #github-url:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    #load-example { max-width: min(100%, 16rem); }
+    #language-select { max-width: min(100%, 17.5rem); }
+    .language-picker {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--ink-muted);
+    }
+    #generate-track.secondary:not(:disabled) {
+      background: var(--keycap); color: var(--ink); border-color: var(--seam-strong);
+    }
+
+    .btn-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding: 0.62rem 1.05rem;
+      border: 1px solid var(--accent-bevel);
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: var(--cta-shadow);
+      font: 700 0.93rem/1.1 "Space Grotesk", sans-serif;
+      cursor: pointer;
+      transition: transform 80ms ease, filter 120ms ease;
+    }
+
+    .btn-trigger:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-trigger:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+    .btn-trigger:disabled {
+      border-color: var(--seam);
+      background: var(--recess);
+      color: var(--ink-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .oled-frame:has(textarea:focus-visible),
+    button:focus-visible,
+    summary:focus-visible,
+    select:focus-visible,
+    a:focus-visible,
+    .scrub-track:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    #status { margin: 0; color: var(--ink-muted); font-size: 0.82rem; }
+    #track-error {
+      margin: 0;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--sig-err);
+      border-radius: var(--radius);
+      background: rgba(255, 69, 58, 0.1);
+      color: var(--sig-err);
+      font-size: 0.82rem;
+    }
+
+    /* Right bay: OLED Instrument Readout & Oscilloscope */
+    #track-result { display: grid; gap: 0.85rem; }
+    #track-result[hidden] { display: none; }
+
+    .track-title,
+    .scope-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .track-title {
+      min-width: 0;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+    #track-genre {
+      min-height: 1.4em;
+      color: var(--ink-muted);
+      font: 500 0.83rem/1.4 "IBM Plex Sans", sans-serif;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #track-genre[hidden] { display: block; visibility: hidden; }
+    #track-label,
+    #dna-now {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      text-align: right;
+    }
+    #track-label {
+      text-align: left;
+      color: var(--ink-muted);
+      font: 500 0.74rem/1.3 "IBM Plex Sans", sans-serif;
+      min-height: 1.3em;
+    }
+
+    /* Recessed OLED Sound Passport + Live Oscilloscope */
+    .oled-console {
+      color-scheme: dark;
+      background: var(--oled-bg);
+      color: var(--oled-ink);
+      border: 1px solid var(--seam-strong);
+      border-radius: var(--radius);
+      padding: 0.85rem;
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .passport-top {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.9rem;
+      align-items: center;
+    }
+
+    .score-box {
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--sig-ok);
+      border-radius: var(--radius);
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+      min-width: 4.2rem;
+    }
+    .score-box.score-warn { border-color: var(--sig-warn); }
+    .score-box.score-fault { border-color: var(--sig-err); }
+
+    .score-num {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .score-cap {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--oled-muted);
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.28rem 0.9rem;
+      font-size: 0.78rem;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      border-bottom: 1px solid var(--oled-seam);
+      padding-bottom: 0.16rem;
+    }
+    .spec-k { color: var(--oled-muted); }
+    .spec-v { font-family: "JetBrains Mono", monospace; font-weight: 500; text-align: right; }
+
+    @media (max-width: 600px) {
+      .passport-top { align-items: start; gap: 0.65rem; }
+      .spec-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Custom Hardware Transport Deck (replaces native browser audio bar) */
+    .sr-only-audio {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .transport {
+      display: grid;
+      grid-template-columns: auto auto minmax(2rem, 1fr) auto;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.55rem 0.65rem;
+      background: var(--oled-surface);
+      border: 1px solid var(--oled-seam);
+      border-radius: var(--radius);
+    }
+
+    .btn-play,
+    .btn-loop {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 2.25rem;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--oled-ink);
+      font: 600 0.76rem/1 "JetBrains Mono", monospace;
+      cursor: pointer;
+    }
+    .btn-play { position: relative; min-width: 4.65rem; padding: 0.42rem 0.7rem; }
+    @property --play-cue-angle {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+
+    .btn-play.ready-cue:not(:disabled)::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      padding: 2px;
+      border-radius: calc(var(--radius) + 2px);
+      background: conic-gradient(from var(--play-cue-angle),
+        transparent 245deg, var(--accent) 326deg, var(--signal-ink) 350deg, transparent 360deg);
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: play-ready 1.6s linear both;
+    }
+    @keyframes play-ready {
+      0% { --play-cue-angle: 0deg; opacity: 0; }
+      14%, 72% { opacity: 1; }
+      100% { --play-cue-angle: 360deg; opacity: 0; }
+    }
+    .btn-loop {
+      inline-size: 2.25rem;
+      padding: 0;
+      border-color: var(--transport-seam);
+      color: var(--oled-muted);
+    }
+    .btn-loop:hover:not(:disabled) { color: var(--oled-ink); }
+    .btn-loop[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--transport-bg) 77%, var(--accent));
+      color: var(--signal-ink);
+    }
+
+    .btn-play.is-playing {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-play:hover:not(.is-playing, :disabled) {
+      background: color-mix(in srgb, var(--oled-surface) 86%, var(--accent));
+    }
+
+    .scrub-track {
+      width: 100%;
+      min-width: 0;
+      height: 2rem;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .scrub-track:disabled { cursor: default; }
+
+    .timecode {
+      font: 500 0.75rem/1 "JetBrains Mono", monospace;
+      color: var(--oled-muted);
+    }
+
+    /* Live Oscilloscope + DNA Sequencer inside OLED */
+    .scope-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+
+    .scope-head {
+      font: 500 0.74rem/1.35 "JetBrains Mono", monospace;
+      color: var(--oled-muted);
+    }
+
+    #scope-canvas {
+      width: 100%;
+      height: 58px;
+      display: block;
+      background: var(--oled-surface);
+      border: 1px solid var(--oled-seam);
+    }
+
+    #dna-canvas {
+      width: 100%;
+      height: clamp(11rem, 23vh, 18rem);
+      display: block;
+      background: var(--oled-surface);
+      border: 1px solid var(--oled-seam);
+      cursor: pointer;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.73rem;
+      color: var(--oled-muted);
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 0.28rem;
+      vertical-align: middle;
+    }
+
+    .verdict {
+      margin: 0;
+      font-size: 0.82rem;
+    }
+
+    .track-analysis {
+      border: 1px solid var(--seam);
+      border-radius: var(--radius);
+    }
+
+    .track-analysis summary {
+      margin: 0;
+      padding: 0.65rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    .track-analysis .oled-console {
+      border: 0;
+      border-top: 1px solid var(--seam);
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+
+    .export-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .export-strip .keycap { min-height: 2rem; }
+    .export-strip button:disabled,
+    #track-download:not([href]) {
+      opacity: 0.52;
+      cursor: default;
+    }
+
+    .reasons {
+      margin: 0;
+      padding-left: 1.1rem;
+      display: grid;
+      gap: 0.25rem;
+      font-size: 0.82rem;
+      color: var(--oled-muted);
+    }
+
+    /* Bottom IDE/Hardware Status Footer */
+    .statusbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.4rem 1.25rem;
+      background: var(--panel);
+      border-top: 1px solid var(--seam);
+      color: var(--ink-muted);
+      font: 500 0.73rem/1.3 "JetBrains Mono", monospace;
+    }
+
+    .rail { position: sticky; top: 0; z-index: 3; }
+    .rail-right { width: auto; }
+    .transport {
+      grid-template-areas: "actions tempo seek clock";
+      color-scheme: dark;
+      background: var(--transport-bg);
+      border-color: var(--transport-seam);
+    }
+    .transport-actions { display: flex; align-items: center; gap: 0.35rem; grid-area: actions; }
+    .btn-play:disabled, .btn-loop:disabled { opacity: 0.52; cursor: default; }
+    .tempo-readout { grid-area: tempo; color: var(--signal-ink); font: 600 0.78rem "JetBrains Mono", monospace; }
+    .scrub-track { grid-area: seek; }
+    .timecode { grid-area: clock; }
+    .note-roll { position: relative; overflow: hidden; }
+    #arrangement-empty:not([hidden]) {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 1rem;
+      text-align: center;
+      color: var(--roll-label);
+      font-size: 0.82rem;
+      pointer-events: none;
+    }
+    .note-roll:has(#arrangement-empty:not([hidden])) canvas { cursor: default; }
+    .analysis-recovery { justify-self: start; }
+    .analysis-recovery[hidden], .score-box[hidden] { display: none; }
+    .analysis-summary { cursor: pointer; }
+    #track-analysis > .verdict { margin-bottom: 0.55rem; }
+    .code-verdict {
+      display: grid;
+      gap: 0.18rem;
+      margin: 0 0 0.6rem;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--seam);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--recess);
+      color: var(--ink);
+    }
+    .code-verdict[hidden] { display: none; }
+    .code-verdict-kicker {
+      font: 600 0.68rem/1.2 "JetBrains Mono", monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .code-verdict-title {
+      font: 700 1.12rem/1.25 "Space Grotesk", sans-serif;
+      overflow-wrap: anywhere;
+    }
+    .code-verdict-line {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.4;
+      color: var(--ink-muted);
+      overflow-wrap: anywhere;
+    }
+    #track-analysis.is-text .passport-top { grid-template-columns: minmax(0, 1fr); }
+    .line-coverage { margin: 0; font-size: 0.78rem; color: var(--oled-muted); }
+    [data-theme="session"] .line-coverage { color: var(--ink-muted); }
+    #dna-canvas:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+    .playhead {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 2px;
+      background: var(--roll-playhead);
+      pointer-events: none;
+    }
+    .note-selection {
+      position: absolute;
+      box-sizing: border-box;
+      outline: 1px solid var(--roll-heading);
+      outline-offset: 2px;
+      pointer-events: none;
+    }
+
+    .note-inspector {
+      display: grid;
+      gap: 0.4rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--oled-seam);
+      min-width: 0;
+      font-size: 0.82rem;
+    }
+
+    .note-inspector[hidden], .reasons[hidden] { display: none; }
+    .note-inspector-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.3rem 0.75rem;
+    }
+
+    .note-line {
+      min-height: 1.65rem;
+      padding: 0.25rem 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    .note-line:disabled { text-decoration: none; cursor: default; }
+    .note-line:hover:not(:disabled) { color: var(--signal-ink); }
+    .note-inspector code { overflow: hidden; white-space: pre; text-overflow: ellipsis; }
+    .note-inspector code, .note-values { font: 500 0.76rem/1.35 "JetBrains Mono", monospace; }
+    .note-inspector p { margin: 0; color: var(--oled-muted); line-height: 1.45; }
+    .oled-console { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+    .scope-row { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+    #scope-canvas { height: 2rem; }
+    .statusbar { align-items: center; }
+    .statusbar-right { display: inline-flex; flex-wrap: wrap; gap: 0.75rem; }
+    .app-version { opacity: 0.8; }
+    .track-bay { container-type: inline-size; }
+    [data-theme="session"] .oled-console {
+      color-scheme: light;
+      background: var(--recess);
+      color: var(--ink);
+    }
+    [data-theme="session"] .scope-head,
+    [data-theme="session"] .legend,
+    [data-theme="session"] .spec-k,
+    [data-theme="session"] .score-cap,
+    [data-theme="session"] .note-inspector p,
+    [data-theme="session"] .reasons {
+      color: var(--ink-muted);
+    }
+    [data-theme="session"] .note-line:hover:not(:disabled) { color: var(--accent-bevel); }
+    [data-theme="session"] .spec-row { border-color: var(--seam); }
+    [data-theme="session"] .score-box {
+      background: var(--keycap);
+      border-color: var(--note-clean);
+    }
+    [data-theme="session"] .score-box.score-warn { border-color: var(--note-branch); }
+    [data-theme="session"] .score-box.score-fault { border-color: var(--note-error); }
+    [data-theme="session"] #dna-canvas,
+    [data-theme="session"] #scope-canvas {
+      border-color: var(--roll-major);
+    }
+    [data-theme="grid"] .bay {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    [data-theme="grid"] .playhead {
+      box-shadow: 0 0 6px rgba(255, 90, 31, 0.65);
+    }
+    [data-theme="wavetable"] .bay,
+    [data-theme="wavetable"] .oled-console {
+      box-shadow: inset 0 1px 0 rgba(0, 229, 255, 0.14);
+    }
+    [data-theme="wavetable"] .playhead {
+      box-shadow: 0 0 8px rgba(0, 229, 255, 0.75);
+    }
+    [data-theme="wavetable"] .btn-trigger:not(.secondary):not(:disabled) {
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.24);
+    }
+    [data-theme="spectrum"] .bay {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    [data-theme="spectrum"] .score-box {
+      background: var(--oled-surface);
+      border-color: var(--sig-ok);
+    }
+    [data-theme="spectrum"] .score-box.score-warn { border-color: var(--sig-warn); }
+    [data-theme="spectrum"] .score-box.score-fault { border-color: var(--sig-err); }
+    [data-theme="spectrum"] .scope-head { color: var(--oled-ink); }
+    [data-theme="spectrum"] .playhead {
+      box-shadow: 0 0 7px rgba(245, 196, 81, 0.55);
+    }
+    @container (max-width: 32rem) {
+      .spec-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @container (max-width: 26rem) {
+      .transport {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas: "actions clock" "tempo seek";
+        gap: 0.4rem;
+        padding-inline: 0.5rem;
+      }
+      .btn-play { min-width: 3.25rem; padding-inline: 0.5rem; }
+      .tempo-readout { font-size: 0.71rem; white-space: nowrap; }
+      .timecode { justify-self: end; font-size: 0.67rem; }
+    }
+    @media (max-width: 720px) {
+      .rail { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.45rem; }
+      .rail-right { grid-column: 2; grid-row: 1; }
+      .brand { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+      .brand-tagline { padding-left: 0; border-left: 0; font-size: 0.78rem; }
+      .btn-play, .btn-loop { min-height: 2.75rem; }
+      .btn-loop { min-width: 2.75rem; }
+    }
+    @media (max-width: 480px) {
+      .rail-right { display: grid; justify-items: end; gap: 0.25rem; }
+      .export-strip { gap: 0.35rem; }
+      .export-strip .keycap { padding-inline: 0.5rem; }
+    }
+    @media (max-width: 339px) {
+      .theme-picker span { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      .track-bay:has(#track-result:not([hidden])) { animation: none; }
+      .btn-play.ready-cue:not(:disabled)::after { animation: none; content: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="rail">
+    <div class="brand">
+      <h1><img class="brand-logo" src="/beatcoden-logo.svg" width="160" height="35" alt="beatcoden"></h1>
+      <p class="brand-tagline">Paste code, hear it as a track.</p>
+    </div>
+
+    <div class="rail-right">
+      <span class="online-count" title="Browser profiles active in the last 90 seconds">
+        Online <strong id="online-count">—</strong>
+      </span>
+      <label class="theme-picker" for="theme-select">
+        <span>Theme</span>
+        <select id="theme-select" aria-label="Theme">
+          <option value="session" selected>Session</option>
+          <option value="grid">Grid</option>
+          <option value="wavetable">Wavetable</option>
+          <option value="spectrum">Spectrum</option>
+          <option value="field">Light</option>
+        </select>
+      </label>
+      <a class="keycap github-link" href="https://github.com/leonardonedavinci/beatcoden"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="beatcoden on GitHub (opens in a new tab)">
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="github-label">GitHub</span>
+      </a>
+      <a class="keycap donate-link" hidden href="__DONATE_URL__"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Buy beatcoden an orange on Ko-fi (opens in a new tab)">
+        <span class="donate-icon" aria-hidden="true">🍊</span>
+        <span class="donate-label">Buy beatcoden an orange</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <section class="bay" id="editor-deck">
+      <form id="track-form" method="post" autocomplete="off">
+        <div class="bay-toolbar">
+          <div class="bay-title">
+            <label for="source-text">Source code</label>
+            <span class="file-pill" id="file-badge"></span>
+          </div>
+          <div class="toolbar-actions">
+            <select id="load-example" aria-label="Load code example">
+              <option value="" disabled>Examples…</option>
+              <option value="starter" selected>Python · Night drive</option>
+            </select>
+            <input type="file" id="file-picker" hidden>
+            <button type="button" class="keycap" id="btn-upload-file" title="Open a file or drop it on the editor">Open file</button>
+            <button type="button" class="keycap" id="btn-github" aria-expanded="false" aria-controls="github-import"
+                    title="Load a file from a public GitHub repository or gist">GitHub</button>
+            <button type="button" class="keycap" id="btn-clear-code">Clear</button>
+          </div>
+        </div>
+
+        <div class="github-import" id="github-import" hidden>
+          <label for="github-url">GitHub link</label>
+          <input type="text" id="github-url" inputmode="url" spellcheck="false" autocomplete="off"
+                 autocapitalize="off" placeholder="https://github.com/owner/repo/blob/main/app.py">
+          <button type="button" class="keycap" id="btn-github-load">Load</button>
+        </div>
+
+        <div class="oled-frame">
+          <div class="source-layers">
+            <pre id="syntax-preview" aria-hidden="true"></pre>
+            <textarea id="source-text" name="source" spellcheck="false" wrap="off">ROOTS = (45, 45, 41, 43)
+MOTIF = (0, 7, 12, 3, 10, 7, 5, 3)
+
+def night_drive(bars=8):
+    score = []
+    for bar in range(bars):
+        root = ROOTS[bar % len(ROOTS)]
+        for step in range(16):
+            if step % 4 == 0:
+                score.append((bar, step, "kick", 36))
+            elif step % 4 == 2:
+                score.append((bar, step, "hat", 42))
+
+            if step % 2:
+                index = (step // 2 + bar) % len(MOTIF)
+                pitch = root + MOTIF[index]
+                if bar % 4 == 3 and step >= 11:
+                    pitch += 12
+                score.append((bar, step, "lead", pitch))
+    return score
+
+pattern = night_drive()
+for bar, step, voice, pitch in pattern:
+    if voice == "lead":
+        print(f"{bar}:{step} {pitch}")</textarea>
+            <div id="code-line-actions" aria-label="Source lines" role="group">
+              <div id="code-line-buttons"></div>
+              <span id="code-line-keys" hidden>Use the up and down arrow keys to select a source line. Press Enter to play from that line.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="trigger-row">
+          <button type="submit" id="generate-track" class="btn-trigger" disabled>
+            Generate track
+          </button>
+          <label class="language-picker" for="language-select">
+            <span>Source language</span>
+            <select id="language-select">
+              <option value="auto" data-name="Auto-detect">Auto-detect</option>
+              <option value="python" data-name="Python" data-extensions="py pyw">Python · Lo-Fi Beats</option>
+              <option value="javascript" data-name="JavaScript" data-extensions="js mjs cjs jsx">JavaScript · French House</option>
+              <option value="typescript" data-name="TypeScript" data-extensions="ts mts">TypeScript · Melodic Techno</option>
+              <option value="tsx" data-name="TSX / React" data-extensions="tsx">TSX / React · Melodic Techno</option>
+              <option value="rust" data-name="Rust" data-extensions="rs">Rust · Cyberpunk DarkSynth</option>
+              <option value="c" data-name="C" data-extensions="c h">C · 80s Electro</option>
+              <option value="cpp" data-name="C++" data-extensions="cpp cc cxx hpp">C++ · Symphonic Prog</option>
+              <option value="csharp" data-name="C#" data-extensions="cs">C# · Outrun Synthwave</option>
+              <option value="java" data-name="Java" data-extensions="java">Java · Cinematic Synth</option>
+              <option value="go" data-name="Go" data-extensions="go">Go · Minimal Techno</option>
+              <option value="kotlin" data-name="Kotlin" data-extensions="kt kts">Kotlin · Future Garage</option>
+              <option value="swift" data-name="Swift" data-extensions="swift">Swift · Future Garage</option>
+              <option value="dart" data-name="Dart" data-extensions="dart">Dart · Future Garage</option>
+              <option value="ruby" data-name="Ruby" data-extensions="rb">Ruby · Jazz-Hop / City Pop</option>
+              <option value="php" data-name="PHP" data-extensions="php">PHP · Italo-Disco</option>
+              <option value="asm" data-name="Assembly" data-extensions="asm s">Assembly · 8-bit Chiptune</option>
+              <option value="fortran" data-name="Fortran" data-extensions="f90 f for">Fortran · Retro Sci-Fi Synth</option>
+              <option value="cobol" data-name="COBOL" data-extensions="cob cbl">COBOL · Mainframe Chiptune</option>
+              <option value="bash" data-name="Bash / Shell" data-extensions="sh bash zsh">Bash / Shell · Liquid DnB</option>
+              <option value="powershell" data-name="PowerShell" data-extensions="ps1 psm1">PowerShell · Tech Breakbeat</option>
+              <option value="dockerfile" data-name="Dockerfile">Dockerfile · Liquid DnB</option>
+              <option value="hcl" data-name="Terraform / HCL" data-extensions="tf hcl">Terraform / HCL · Atmospheric DnB</option>
+              <option value="haskell" data-name="Haskell" data-extensions="hs">Haskell · IDM Counterpoint</option>
+              <option value="clojure" data-name="Clojure / Lisp" data-extensions="clj cljs lisp">Clojure / Lisp · IDM Pluck</option>
+              <option value="elixir" data-name="Elixir" data-extensions="ex exs">Elixir · IDM Crystal Pluck</option>
+              <option value="scala" data-name="Scala" data-extensions="scala">Scala · Symphonic Synth</option>
+              <option value="lua" data-name="Lua" data-extensions="lua">Lua · 16-bit Synthwave</option>
+              <option value="zig" data-name="Zig" data-extensions="zig">Zig · Industrial Electro</option>
+              <option value="solidity" data-name="Solidity" data-extensions="sol">Solidity · Crypto DarkSynth</option>
+              <option value="sql" data-name="SQL" data-extensions="sql">SQL · Berlin Ambient</option>
+              <option value="r" data-name="R" data-extensions="r">R · Generative Ambient</option>
+              <option value="julia" data-name="Julia" data-extensions="jl">Julia · Cosmic Data Arp</option>
+              <option value="json" data-name="JSON" data-extensions="json">JSON · Data Ambient</option>
+              <option value="yaml" data-name="YAML" data-extensions="yaml yml">YAML · Data Ambient</option>
+              <option value="toml" data-name="TOML" data-extensions="toml">TOML · Data Ambient</option>
+              <option value="ini" data-name="INI" data-extensions="ini cfg conf env">INI · Minimal Dub</option>
+              <option value="perl" data-name="Perl" data-extensions="pl pm">Perl · 90s Acid Breakbeat</option>
+              <option value="html" data-name="HTML" data-extensions="html htm">HTML · Ambient Pulse</option>
+              <option value="css" data-name="CSS" data-extensions="css">CSS · Nu-Disco / Synth-Pop</option>
+              <option value="scss" data-name="SCSS" data-extensions="scss">SCSS · Nu-Disco / Synthwave</option>
+              <option value="markdown" data-name="Markdown" data-extensions="md">Markdown · Vapor-Chill</option>
+              <option value="text" data-name="Plain text">Plain text · Melodic Techno</option>
+            </select>
+          </label>
+          <p id="status" role="status"></p>
+          <p id="generation-preview" class="generation-preview" hidden></p>
+        </div>
+        <p id="track-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <div class="arrangement-slot">
+      <div class="bay track-bay">
+        <section id="track-result" hidden aria-labelledby="track-heading">
+          <div class="track-header">
+            <div class="track-title">
+              <h2 class="bay-heading" id="track-heading">Arrangement</h2>
+              <span id="track-genre" hidden></span>
+              <span id="track-label" role="status"></span>
+            </div>
+          </div>
+
+          <div class="transport" role="group" aria-label="Track playback">
+            <div class="transport-actions">
+              <button type="button" class="btn-play" id="btn-transport" disabled>Play</button>
+              <button type="button" class="btn-loop" id="btn-loop" aria-label="Loop track" aria-pressed="false"
+                      title="Loop track" disabled>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 6.5v-.25A2.25 2.25 0 0 1 4.75 4H13m-2.5-2.5L13 4l-2.5 2.5m3 3v.25A2.25 2.25 0 0 1 11.25 12H3m2.5-2.5L3 12l2.5 2.5"/>
+                </svg>
+              </button>
+            </div>
+            <span class="tempo-readout" id="transport-tempo">&mdash; BPM</span>
+            <input type="range" class="scrub-track" id="scrub-track" min="0" max="0" step="0.1"
+                   value="0" disabled aria-label="Playback position">
+            <span class="timecode" id="timecode">00:00.0 / 00:00.0</span>
+          </div>
+
+          <div class="export-strip" role="group" aria-label="Export track">
+            <a id="track-download" class="keycap keycap-accent" download="beatcoden-track.wav"
+               aria-label="Download WAV at 44.1 kHz" title="Download WAV at 44.1 kHz">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M8 2v8m0 0l-3-3m3 3l3-3M2.5 13h11"/>
+              </svg>
+              WAV
+            </a>
+            <button type="button" class="keycap" id="btn-midi" aria-label="Export MIDI" disabled>MIDI</button>
+            <button type="button" class="keycap" id="btn-share-card" aria-label="Export PNG" disabled>PNG</button>
+            <button type="button" class="keycap" id="btn-share-link" aria-label="Copy link containing the source code and track settings" title="Copy a link containing the source code and track settings" disabled>Share code</button>
+          </div>
+
+          <div class="oled-console">
+            <audio id="track-player" class="sr-only-audio" preload="metadata" aria-label="Generated track"></audio>
+
+            <div class="scope-row" id="dna-section">
+              <div class="scope-head">
+                <span>Note timeline</span>
+                <span id="dna-now">Click a note to play</span>
+              </div>
+              <div class="note-roll">
+                <canvas id="dna-canvas" width="640" height="136" aria-label="Note timeline"
+                        aria-describedby="note-timeline-keys"></canvas>
+                <i class="playhead" aria-hidden="true" hidden></i>
+                <i class="note-selection" id="note-selection" aria-hidden="true" hidden></i>
+                <p id="arrangement-empty" role="status">Analyzing notes…</p>
+                <span id="note-timeline-keys" hidden>Use the left and right arrow keys to select a note. Press Enter to play from that note.</span>
+              </div>
+              <canvas id="scope-canvas" width="640" height="58" aria-label="Live audio waveform"></canvas>
+              <p id="line-coverage" class="line-coverage" hidden></p>
+              <div class="legend">
+                <span><i class="swatch" style="background:var(--note-function)"></i>Functions / loops</span>
+                <span><i class="swatch" style="background:var(--note-clean)"></i>Clean line</span>
+                <span><i class="swatch" style="background:var(--note-branch)"></i>Complex branch</span>
+                <span><i class="swatch" style="background:var(--note-error)"></i>Dissonance / syntax error</span>
+              </div>
+              <button type="button" class="keycap analysis-recovery" id="retry-analysis" hidden>Retry analysis</button>
+            </div>
+
+            <section class="note-inspector" id="note-inspector" aria-label="Selected note" hidden>
+              <div class="note-inspector-head">
+                <button class="note-line" type="button" id="note-line" title="Show this line in the editor" disabled></button>
+                <span class="note-values" id="note-values" role="status"></span>
+              </div>
+              <code id="note-source" dir="auto"></code>
+              <p id="note-effect"></p>
+            </section>
+          </div>
+
+          <div id="track-analysis" hidden>
+            <section class="code-verdict" id="code-verdict" aria-label="Code verdict" hidden>
+              <span class="code-verdict-kicker">Code verdict</span>
+              <strong class="code-verdict-title" id="code-verdict-title"></strong>
+              <p class="code-verdict-line" id="code-verdict-line"></p>
+            </section>
+            <p class="verdict" id="sound-verdict" hidden></p>
+            <details class="track-analysis" id="analysis-details">
+              <summary class="analysis-summary">Track analysis</summary>
+              <div class="oled-console">
+                <div class="passport-top">
+                  <div class="score-box" id="score-ring">
+                    <span class="score-num" id="score-num"></span>
+                    <span class="score-cap">QUALITY</span>
+                  </div>
+                  <div class="spec-grid">
+                    <div class="spec-row"><span class="spec-k">Language</span><span class="spec-v" id="meta-lang"></span></div>
+                    <div class="spec-row"><span class="spec-k">Genre</span><span class="spec-v" id="meta-genre"></span></div>
+                    <div class="spec-row"><span class="spec-k">Key</span><span class="spec-v" id="meta-tempo"></span></div>
+                    <div class="spec-row"><span class="spec-k">Duration</span><span class="spec-v" id="meta-dur"></span></div>
+                    <div class="spec-row"><span class="spec-k">Cognitive</span><span class="spec-v" id="meta-cog"></span></div>
+                    <div class="spec-row"><span class="spec-k">Syntax errors</span><span class="spec-v" id="meta-err"></span></div>
+                  </div>
+                </div>
+                <ul class="reasons" id="quality-reasons" hidden></ul>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="statusbar">
+    <span id="status-bar-left">44.1 kHz / 16-bit stereo</span>
+    <span class="statusbar-right">
+      <span>Ctrl+Enter to generate · Space to play/pause</span>
+      <a class="footer-donate" hidden href="__DONATE_URL__" target="_blank" rel="noopener noreferrer"
+         aria-label="Support beatcoden on Ko-fi (opens in a new tab)"><span aria-hidden="true">🍊</span> Support on Ko-fi</a>
+      <span class="app-version" title="beatcoden version">v0.5.0</span>
+    </span>
+  </footer>
+
+  <script src="/prism-1.30.0.min.js" data-manual></script>
+  <script src="/syntax.js"></script>
+  <script src="/examples.js"></script>
+  <script>
+    const form = document.getElementById("track-form");
+    const editor = document.getElementById("source-text");
+    const generateButton = document.getElementById("generate-track");
+    const status = document.getElementById("status");
+    const errorMessage = document.getElementById("track-error");
+    const result = document.getElementById("track-result");
+    const player = document.getElementById("track-player");
+    const download = document.getElementById("track-download");
+    const trackLabel = document.getElementById("track-label");
+
+    const isBrowser = typeof document.createElement === "function";
+    const langSelect = isBrowser ? document.getElementById("language-select") : null;
+    const generationPreview = isBrowser ? document.getElementById("generation-preview") : null;
+    const examples = isBrowser ? document.getElementById("load-example") : null;
+    const exampleById = isBrowser
+      ? {starter: {language: "python", source: editor.defaultValue}, ...codeExamples}
+      : null;
+    const exampleIdBySource = isBrowser
+      ? new Map(Object.entries(exampleById).map(([id, example]) => [example.source, id]))
+      : null;
+    const trackAnalysis = isBrowser ? document.getElementById("track-analysis") : null;
+    const retryAnalysis = isBrowser ? document.getElementById("retry-analysis") : null;
+    const trackGenre = isBrowser ? document.getElementById("track-genre") : null;
+    const lineCoverage = isBrowser ? document.getElementById("line-coverage") : null;
+    const verdictBox = isBrowser ? document.getElementById("sound-verdict") : null;
+    const codeVerdictBox = isBrowser ? document.getElementById("code-verdict") : null;
+    const emptyArrangement = isBrowser ? document.getElementById("arrangement-empty") : null;
+    const scopeCanvas = isBrowser ? document.getElementById("scope-canvas") : null;
+    const dnaCanvas = isBrowser ? document.getElementById("dna-canvas") : null;
+    const dnaNow = isBrowser ? document.getElementById("dna-now") : null;
+    const noteSelection = isBrowser ? document.getElementById("note-selection") : null;
+    const noteInspector = isBrowser ? document.getElementById("note-inspector") : null;
+    const noteLine = isBrowser ? document.getElementById("note-line") : null;
+    const noteValues = isBrowser ? document.getElementById("note-values") : null;
+    const noteSource = isBrowser ? document.getElementById("note-source") : null;
+    const noteEffect = isBrowser ? document.getElementById("note-effect") : null;
+    const reasonsList = isBrowser ? document.getElementById("quality-reasons") : null;
+    const fileBadge = isBrowser ? document.getElementById("file-badge") : null;
+    const btnTransport = isBrowser ? document.getElementById("btn-transport") : null;
+    const btnLoop = isBrowser ? document.getElementById("btn-loop") : null;
+    const midiButton = isBrowser ? document.getElementById("btn-midi") : null;
+    const shareCardButton = isBrowser ? document.getElementById("btn-share-card") : null;
+    const shareLinkButton = isBrowser ? document.getElementById("btn-share-link") : null;
+    const scrubTrack = isBrowser ? document.getElementById("scrub-track") : null;
+    const timecodeEl = isBrowser ? document.getElementById("timecode") : null;
+    const statusBarLeft = isBrowser ? document.getElementById("status-bar-left") : null;
+
+    const failureMessage = "Could not generate the track. Try again.";
+    const fieldErrors = new Map([
+      ["empty_input", "Enter some code or text to generate a track."],
+      ["input_too_many_bytes", "Use no more than 100,000 UTF-8 bytes."],
+      ["input_too_many_lines", "Use no more than 2,000 lines."],
+      ["input_too_many_bytes_and_lines", "Use no more than 100,000 UTF-8 bytes and 2,000 lines."],
+    ]);
+    const requestErrors = new Map([
+      ...fieldErrors,
+      ["browser_render_in_progress", "A track is already generating in this browser. Try again when it finishes."],
+      ["render_capacity_exceeded", "All render slots are busy. Try again shortly."],
+      ["grammar_unavailable", "The server is missing the selected language grammar."],
+    ]);
+    let activeRequest = null;
+    let finishedTrack = null;
+    const playhead = isBrowser ? document.querySelector(".playhead") : null;
+    let noteRects = [];
+    let selectedNoteIndex = -1;
+    let currentAnalysis = null;
+    let uploadedFilename = "";
+    let fileReadVersion = 0;
+    let activeLineNumber = -1;
+    const firstNoteByLine = new Map();
+    let rafId = 0;
+    let audioCtx = null;
+    let analyserNode = null;
+    let scopeBuffer = null;
+
+    const preview = isBrowser ? document.getElementById("syntax-preview") : null;
+    const codeLineActions = isBrowser ? document.getElementById("code-line-actions") : null;
+    const codeLineButtons = isBrowser ? document.getElementById("code-line-buttons") : null;
+    let previewSource = null;
+    let previewLanguage = null;
+    let previewMatchesTrack = false;
+    let activeCodeRow = null;
+    let activeGutterRow = null;
+    let sourceLineCount = 1;
+    let gutterLineCount = 0;
+    let gutterAnalysis = null;
+    let gutterPlayable = false;
+    let gutterFocusLine = null;
+
+    function syncPreviewScroll() {
+      if (!preview) return;
+      preview.style.width = editor.clientWidth + "px";
+      preview.style.height = editor.clientHeight + "px";
+      preview.scrollTop = editor.scrollTop;
+      preview.scrollLeft = editor.scrollLeft;
+      codeLineActions.style.height = editor.clientHeight + "px";
+      codeLineButtons.style.height = editor.scrollHeight + "px";
+      codeLineActions.scrollTop = editor.scrollTop;
+    }
+
+    function syncCodeLineActions() {
+      const analysis = previewMatchesTrack ? currentAnalysis : null;
+      const playable = analysis !== null && Number.isFinite(player.duration) && player.duration > 0;
+      if (gutterLineCount === sourceLineCount && gutterAnalysis === analysis && gutterPlayable === playable) return;
+      gutterLineCount = sourceLineCount;
+      gutterAnalysis = analysis;
+      gutterPlayable = playable;
+      const rows = document.createDocumentFragment();
+      const metaByLine = new Map((analysis?.lines || []).map(meta => [meta.line, meta]));
+      if (!playable) gutterFocusLine = null;
+      else if (!firstNoteByLine.has(gutterFocusLine)) {
+        gutterFocusLine = firstNoteByLine.keys().next().value;
+      }
+      for (let line = 1; line <= sourceLineCount; line++) {
+        const noteIndex = playable ? firstNoteByLine.get(line) : undefined;
+        const canPlay = noteIndex !== undefined;
+        const row = document.createElement(canPlay ? "button" : "span");
+        row.className = "source-line-number";
+        row.dataset.line = String(line);
+        row.textContent = String(line);
+        row.style.top = `calc(0.9rem + ${line - 1} * 1lh)`;
+        const meta = metaByLine.get(line);
+        let detail = "";
+        if (meta?.error || meta?.heat >= 0.6) {
+          row.classList.add("fault");
+          detail = meta.error ? "Syntax error" : "High complexity";
+        } else if (meta?.heat >= 0.2) {
+          row.classList.add("complex");
+          detail = "Complex branch";
+        }
+        if (canPlay) {
+          row.type = "button";
+          row.tabIndex = line === gutterFocusLine ? 0 : -1;
+          row.title = detail ? `Play from line ${line} · ${detail}` : `Play from line ${line}`;
+          row.setAttribute("aria-label", row.title);
+          row.setAttribute("aria-describedby", "code-line-keys");
+          row.addEventListener("click", () => selectNote(noteIndex, true));
+        } else {
+          if (detail) row.title = detail;
+          row.setAttribute("aria-hidden", "true");
+        }
+        rows.append(row);
+      }
+      codeLineButtons.replaceChildren(rows);
+      syncPreviewScroll();
+    }
+
+    function highlightCodeLine() {
+      const row = (previewMatchesTrack && currentAnalysis && preview.children[activeLineNumber - 1]) || null;
+      const gutterRow = (previewMatchesTrack && currentAnalysis && codeLineButtons.children[activeLineNumber - 1]) || null;
+      if (gutterRow !== activeGutterRow) {
+        activeGutterRow?.classList.remove("is-active");
+        activeGutterRow = gutterRow;
+        activeGutterRow?.classList.add("is-active");
+      }
+      if (row === activeCodeRow) return;
+      activeCodeRow?.classList.remove("is-active");
+      activeCodeRow = row;
+      if (!row) return;
+      row.classList.add("is-active");
+      if (!player.paused && document.activeElement !== editor) {
+        const bounds = row.getBoundingClientRect();
+        const offset = bounds.top - preview.getBoundingClientRect().top;
+        if (offset < 0 || offset + bounds.height > editor.clientHeight) {
+          editor.scrollTop += offset - editor.clientHeight / 2;
+        }
+      }
+    }
+
+    function refreshPreview() {
+      if (!preview) return;
+      const source = editor.value;
+      if (previewSource !== source) sourceLineCount = source.split("\n", 2000).length;
+      previewMatchesTrack = Boolean(finishedTrack && matchesCurrentSource(finishedTrack));
+      noteLine.disabled = !previewMatchesTrack;
+      const language = langSelect.value === "auto" && previewMatchesTrack && currentAnalysis
+        ? currentAnalysis.language : sourceSyntax.language(source, langSelect, uploadedFilename);
+      const option = Array.from(langSelect.options).find(item => item.value === language);
+      generationPreview.hidden = !source.trim() || !option;
+      if (option) {
+        const analyzed = previewMatchesTrack && currentAnalysis;
+        if (analyzed) generationPreview.textContent = `${option.dataset.name} · ${currentAnalysis.genre}`;
+        else generationPreview.textContent = langSelect.value === "auto" ? `Estimated · ${option.text}` : option.text;
+      }
+      syncCodeLineActions();
+      if (previewSource === source && previewLanguage === language) {
+        highlightCodeLine();
+        return;
+      }
+      previewSource = source;
+      previewLanguage = language;
+      preview.dataset.language = language;
+      preview.replaceChildren();
+      preview.parentElement.classList.remove("highlighted");
+      if (source.length > 100000) return;
+      const content = document.createDocumentFragment();
+      sourceSyntax.lines(source, language).forEach((row, index) => {
+        if (index) content.append("\n");
+        content.append(row);
+      });
+      preview.append(content);
+      preview.parentElement.classList.add("highlighted");
+      syncPreviewScroll();
+      highlightCodeLine();
+    }
+
+    function fmtSec(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "00:00.0";
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1).padStart(4, "0");
+      return `${String(m).padStart(2, "0")}:${s}`;
+    }
+
+    function ensureAudioAnalyser() {
+      if (!isBrowser || audioCtx) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      try {
+        audioCtx = new Ctx();
+        const src = audioCtx.createMediaElementSource(player);
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 512;
+        scopeBuffer = new Uint8Array(analyserNode.frequencyBinCount);
+        src.connect(analyserNode);
+        analyserNode.connect(audioCtx.destination);
+      } catch {
+        analyserNode = null;
+      }
+    }
+
+    function drawScope() {
+      if (!isBrowser || !scopeCanvas) return;
+      const ctx = scopeCanvas.getContext("2d");
+      if (!ctx) return;
+      const w = scopeCanvas.width;
+      const h = scopeCanvas.height;
+      const root = document.documentElement;
+      const theme = root.dataset.theme;
+      const palette = getComputedStyle(root);
+      const trace = palette.getPropertyValue("--scope-trace").trim();
+      ctx.fillStyle = palette.getPropertyValue("--scope-bg");
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle center graticule
+      ctx.strokeStyle = theme === "wavetable" ? "rgba(0, 229, 255, 0.12)" : "rgba(255, 255, 255, 0.07)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.strokeStyle = trace;
+      ctx.lineWidth = theme === "spectrum" ? 2 : 1.8;
+      if (theme === "wavetable" || theme === "spectrum") {
+        ctx.shadowColor = trace;
+        ctx.shadowBlur = theme === "wavetable" ? 7 : 5;
+      }
+      ctx.beginPath();
+
+      if (analyserNode && scopeBuffer && !player.paused) {
+        analyserNode.getByteTimeDomainData(scopeBuffer);
+        const slice = w / scopeBuffer.length;
+        for (let i = 0; i < scopeBuffer.length; i++) {
+          const v = scopeBuffer[i] / 128.0;
+          const y = (v * h) / 2;
+          if (i === 0) ctx.moveTo(0, y);
+          else ctx.lineTo(i * slice, y);
+        }
+      } else {
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+      }
+      ctx.stroke();
+      if (theme === "spectrum" && analyserNode && scopeBuffer && !player.paused) {
+        ctx.shadowBlur = 0;
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        const fill = ctx.createLinearGradient(0, 0, 0, h);
+        fill.addColorStop(0, "rgba(245, 196, 81, 0.24)");
+        fill.addColorStop(1, "rgba(245, 196, 81, 0.0)");
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function matchesCurrentSource(submission) {
+      return submission.submittedText === editor.value && submission.lang === langSelect?.value &&
+        submission.filename === uploadedFilename && !submission.repeat;
+    }
+
+    function handleSourceChange() {
+      fileReadVersion++;
+      clearError();
+      if (activeRequest && !matchesCurrentSource(activeRequest.submission)) {
+        cancelGeneration();
+        status.textContent = "";
+      }
+      updateTrackLabel();
+    }
+
+    function updateTrackLabel() {
+      refreshPreview();
+      if (isBrowser) {
+        examples.value = uploadedFilename ? "" : (exampleIdBySource.get(editor.value) ?? "");
+        const current = finishedTrack && !finishedTrack.previousGeneration && matchesCurrentSource(finishedTrack);
+        generateButton.classList.toggle("secondary", Boolean(current));
+      }
+      if (finishedTrack && !matchesCurrentSource(finishedTrack)) {
+        trackLabel.textContent = "Outdated · Generate again to update the track and analysis";
+      } else if (finishedTrack?.previousGeneration) {
+        trackLabel.textContent = "Track from the previous generation";
+      } else {
+        trackLabel.textContent = "";
+      }
+    }
+
+    function playFromTime(time) {
+      if (!Number.isFinite(time) || !Number.isFinite(player.duration)) return;
+      player.currentTime = Math.max(0, Math.min(time, player.duration));
+      ensureAudioAnalyser();
+      if (audioCtx?.state === "suspended") audioCtx.resume().catch(() => {});
+      if (player.paused) player.play().catch(() => {});
+      syncPlayhead();
+    }
+
+    function updateNoteSelection() {
+      const bounds = noteRects[selectedNoteIndex];
+      noteSelection.hidden = !bounds;
+      if (!bounds) return;
+      noteSelection.style.left = `${bounds.x + dnaCanvas.clientLeft}px`;
+      noteSelection.style.top = `${bounds.y + dnaCanvas.clientTop}px`;
+      noteSelection.style.width = `${bounds.width}px`;
+      noteSelection.style.height = `${bounds.height}px`;
+    }
+
+    function selectNote(index, play = false) {
+      const note = currentAnalysis?.timeline[index];
+      if (!note) return;
+      selectedNoteIndex = index;
+      updateNoteSelection();
+
+      const meta = currentAnalysis.lines[note.line - 1];
+      const pitchClass = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+      const pitch = pitchClass[(note.midi + 12) % 12] + (Math.floor(note.midi / 12) - 1);
+      const detune = note.detune_cents;
+      const tuning = detune ? ` · ${detune > 0 ? "+" : ""}${detune}¢` : "";
+      const source = finishedTrack.submittedText.split("\n", note.line)[note.line - 1].trim();
+      const effects = [`Indent depth ${meta.depth} shapes pitch, and line length sets the base duration.`];
+      if (note.kind === "comment") effects.push("Comments lower the pitch and can extend the note.");
+      if (note.ast_role === "definition") effects.push("The definition boosts the note's initial level.");
+      else if (note.kind === "keyword") effects.push("The keyword boosts the note's initial level.");
+      if (note.ast_role === "branch") effects.push("Branching shifts the note in stereo.");
+      if (meta.error) effects.push("A syntax error forces a dissonant pitch.");
+      else if (note.heat >= 0.35) effects.push("Local complexity can increase pitch and timing variation.");
+      noteLine.textContent = `Line ${note.line}`;
+      noteValues.textContent = `${pitch} · ${note.duration_s.toFixed(2)} s${tuning}${note.is_clash ? " · Dissonance" : ""}`;
+      noteValues.setAttribute("aria-label", `Line ${note.line}, ${noteValues.textContent}`);
+      noteSource.textContent = source;
+      noteEffect.textContent = effects.join(" ");
+      noteInspector.hidden = false;
+      if (play) playFromTime(note.time_s);
+    }
+
+    function showSelectedSource() {
+      const note = currentAnalysis?.timeline[selectedNoteIndex];
+      if (!note || !previewMatchesTrack) return;
+      const row = preview.children[note.line - 1];
+      if (!row) return;
+      const prefix = editor.value.split("\n", note.line - 1);
+      const start = prefix.reduce((offset, line) => offset + line.length + 1, 0);
+      editor.focus({preventScroll: true});
+      editor.setSelectionRange(start, start + row.textContent.length);
+      const offset = row.getBoundingClientRect().top - preview.getBoundingClientRect().top;
+      if (offset < 0 || offset + row.offsetHeight > editor.clientHeight) {
+        editor.scrollTop += offset - editor.clientHeight / 2;
+      }
+      editor.scrollIntoView({block: "nearest"});
+    }
+
+    function drawDna() {
+      if (!dnaCanvas) return;
+      const w = dnaCanvas.clientWidth;
+      const h = dnaCanvas.clientHeight;
+      if (!w || !h) return;
+      const ratio = window.devicePixelRatio || 1;
+      dnaCanvas.width = Math.round(w * ratio);
+      dnaCanvas.height = Math.round(h * ratio);
+      const ctx = dnaCanvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dnaCanvas.width / w, 0, 0, dnaCanvas.height / h, 0, 0);
+      const root = document.documentElement;
+      const palette = getComputedStyle(root);
+      ctx.fillStyle = palette.getPropertyValue("--roll-bg");
+      ctx.fillRect(0, 0, w, h);
+      if (!currentAnalysis) return;
+
+      const duration = currentAnalysis.duration_seconds;
+      const secondsX = w / duration;
+      const sections = currentAnalysis.sections || [];
+      const notes = currentAnalysis.timeline || [];
+      const theme = root.dataset.theme;
+      const noteHeight = theme === "spectrum" ? 8 : (theme === "grid" || theme === "wavetable") ? 7 : 6;
+      const gridColor = palette.getPropertyValue("--roll-grid");
+      const majorGridColor = palette.getPropertyValue("--roll-major");
+      const labelColor = palette.getPropertyValue("--roll-label");
+      const noteColors = {
+        function: palette.getPropertyValue("--note-function"),
+        clean: palette.getPropertyValue("--note-clean"),
+        branch: palette.getPropertyValue("--note-branch"),
+        error: palette.getPropertyValue("--note-error"),
+      };
+      ctx.font = "11px 'JetBrains Mono', monospace";
+
+      // The renderer includes an audio tail after the last complete bar.
+      const lastSection = sections.at(-1);
+      const barWidth = lastSection ? lastSection.end_s * secondsX / lastSection.bar_end : 0;
+      if (barWidth > 0) {
+        const labelEvery = Math.max(1, Math.ceil(28 / barWidth));
+        for (let bar = 0; bar < lastSection.bar_end; bar++) {
+          const x = Math.round(bar * barWidth);
+          ctx.fillStyle = bar % 4 === 0 ? majorGridColor : gridColor;
+          ctx.fillRect(x, 23, 1, h - 23);
+          if ((theme === "session" || theme === "grid" || theme === "wavetable") && barWidth >= 48) {
+            ctx.fillStyle = gridColor;
+            ctx.globalAlpha = 0.52;
+            for (let beat = 1; beat < 4; beat++) {
+              ctx.fillRect(Math.round((bar + beat / 4) * barWidth), 39, 1, h - 39);
+            }
+            ctx.globalAlpha = 1;
+          }
+          if (bar % labelEvery === 0) {
+            ctx.fillStyle = labelColor;
+            ctx.fillText(String(bar + 1), x + 3, 37);
+          }
+        }
+      }
+      sections.forEach((section, index) => {
+        const x = section.start_s * secondsX;
+        const width = (section.end_s - section.start_s) * secondsX;
+        ctx.fillStyle = palette.getPropertyValue(index % 2 ? "--roll-section-alt" : "--roll-section");
+        ctx.fillRect(x, 0, Math.max(0, width - 1), 22);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, 0, width, 22);
+        ctx.clip();
+        ctx.fillStyle = palette.getPropertyValue("--roll-heading");
+        ctx.fillText(section.name, x + 5, 15);
+        ctx.restore();
+      });
+
+      const pitches = notes.map(note => note.midi);
+      const low = pitches.length ? Math.min(...pitches) - 2 : 48;
+      const high = pitches.length ? Math.max(...pitches) + 2 : 72;
+      const pitchY = pitch => 45 + (high - pitch) * (h - 55) / Math.max(12, high - low);
+      for (let midi = Math.ceil(low / 12) * 12; midi <= high; midi += 12) {
+        const y = Math.round(pitchY(midi));
+        ctx.fillStyle = gridColor;
+        ctx.fillRect(0, y, w, 1);
+        ctx.fillStyle = labelColor;
+        ctx.fillText("C" + (midi / 12 - 1), w - 24, y - 3);
+      }
+      noteRects = notes.map(note => {
+        const x = note.time_s * secondsX;
+        const y = pitchY(note.midi) - noteHeight / 2;
+        const width = Math.max(3, note.duration_s * secondsX);
+        let color = noteColors.clean;
+        if (note.is_clash || note.heat >= 0.6 || Math.abs(note.detune_cents) >= 25) color = noteColors.error;
+        else if (note.heat >= 0.2 || note.ast_role === "branch") color = noteColors.branch;
+        else if (note.ast_role === "definition" || note.ast_role === "loop") color = noteColors.function;
+        ctx.fillStyle = color;
+        if (theme === "spectrum" && typeof ctx.roundRect === "function") {
+          ctx.beginPath();
+          ctx.roundRect(x, y, width, noteHeight, 3);
+          ctx.fill();
+        } else {
+          ctx.fillRect(x, y, width, noteHeight);
+          if (theme === "wavetable") {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
+            ctx.fillRect(x, y, width, 1);
+          }
+        }
+        return {x, y, width, height: noteHeight, time: note.time_s};
+      });
+      updateNoteSelection();
+    }
+
+    function updateTransportReadout() {
+      if (!isBrowser) return;
+      const cur = player.currentTime || 0;
+      const playable = Number.isFinite(player.duration) && player.duration > 0;
+      const duration = playable ? player.duration : (currentAnalysis?.duration_seconds || 0);
+      syncCodeLineActions();
+      const elapsedText = fmtSec(cur);
+      const durationText = fmtSec(duration);
+      if (currentAnalysis) {
+        playhead.style.left = Math.min(100, 100 * cur / currentAnalysis.duration_seconds) + "%";
+      }
+      if (timecodeEl) timecodeEl.textContent = `${elapsedText} / ${durationText}`;
+      if (scrubTrack) {
+        scrubTrack.disabled = !playable;
+        scrubTrack.max = String(duration);
+        scrubTrack.value = String(cur);
+        scrubTrack.setAttribute("aria-valuetext", `${elapsedText} of ${durationText}`);
+      }
+      if (btnTransport) {
+        const playing = !player.paused && !player.ended;
+        if (playable && finishedTrack?.playCuePending) {
+          finishedTrack.playCuePending = false;
+          if (!playing) btnTransport.classList.add("ready-cue");
+        }
+        btnTransport.disabled = !playable;
+        btnLoop.disabled = !playable;
+        btnTransport.textContent = playing ? "Pause" : "Play";
+        btnTransport.classList.toggle("is-playing", playing);
+      }
+    }
+
+    function syncPlayhead() {
+      if (!isBrowser) return;
+      const t = player.currentTime || 0;
+      updateTransportReadout();
+      drawScope();
+      if (currentAnalysis) {
+        const notes = currentAnalysis.timeline || [];
+        let active = null;
+        for (let i = 0; i < notes.length; i++) {
+          const note = notes[i];
+          if (note.time_s > t + 0.0005) break;
+          if (t < note.time_s + note.duration_s) active = note;
+        }
+        const line = active?.line ?? -1;
+        activeLineNumber = line;
+        highlightCodeLine();
+        const readout = active ? `Line ${line} · MIDI ${active.midi}${active.is_clash ? " · Dissonance" : ""}` : "Between notes";
+        if (dnaNow.textContent !== readout) dnaNow.textContent = readout;
+      }
+
+      if (rafId) cancelAnimationFrame(rafId);
+      if (!player.paused && !player.ended) {
+        rafId = requestAnimationFrame(syncPlayhead);
+      }
+    }
+
+    function renderAnalysis(analysis) {
+      if (!isBrowser) return;
+      currentAnalysis = analysis;
+      activeLineNumber = -1;
+      selectedNoteIndex = -1;
+      updateNoteSelection();
+      noteInspector.hidden = true;
+      firstNoteByLine.clear();
+      analysis.timeline.forEach((note, index) => {
+        if (!firstNoteByLine.has(note.line)) firstNoteByLine.set(note.line, index);
+      });
+      result.hidden = false;
+      trackAnalysis.hidden = false;
+      emptyArrangement.hidden = true;
+      retryAnalysis.hidden = true;
+      playhead.hidden = false;
+      shareCardButton.disabled = false;
+      if (analysis.timeline.length) dnaCanvas.tabIndex = 0;
+      else dnaCanvas.removeAttribute("tabindex");
+
+      document.getElementById("transport-tempo").textContent = analysis.bpm + " BPM";
+      const score = analysis.quality.score;
+      const hasScore = analysis.quality.applicable !== false;
+      trackGenre.textContent = analysis.genre;
+      trackGenre.title = analysis.genre;
+      trackGenre.hidden = false;
+      const mappedLines = firstNoteByLine.size;
+      const inputLines = analysis.stats.nonblank_lines;
+      lineCoverage.hidden = mappedLines >= inputLines;
+      lineCoverage.textContent = `${mappedLines} of ${inputLines} source lines have notes`;
+      trackAnalysis.classList.toggle("is-text", !hasScore);
+      const ring = document.getElementById("score-ring");
+      ring.hidden = !hasScore;
+      ring.className = "score-box" + (score < 45 ? " score-fault" : score < 80 ? " score-warn" : "");
+      document.getElementById("score-num").textContent = String(score);
+      document.getElementById("meta-lang").textContent = `${analysis.language} (${analysis.parser})`;
+      document.getElementById("meta-genre").textContent = analysis.genre;
+      document.getElementById("meta-tempo").textContent = `${analysis.root} ${analysis.scale}`;
+      document.getElementById("meta-dur").textContent = `${analysis.duration_seconds.toFixed(1)} s`;
+      document.getElementById("meta-cog").textContent = String(analysis.quality.cognitive_complexity);
+      document.getElementById("meta-err").textContent = String(analysis.quality.syntax_errors);
+      document.getElementById("meta-cog").parentElement.hidden = !hasScore;
+      document.getElementById("meta-err").parentElement.hidden = !hasScore;
+
+      if (statusBarLeft) {
+        const scoreLabel = hasScore ? ` · QUALITY ${score}/100` : "";
+        statusBarLeft.textContent = `${analysis.language.toUpperCase()} · ${analysis.genre} · ${analysis.bpm} BPM${scoreLabel}`;
+      }
+
+      verdictBox.textContent = analysis.verdict || "";
+      verdictBox.hidden = !analysis.verdict;
+
+      const codeVerdict = analysis.quality.verdict;
+      document.getElementById("code-verdict-title").textContent = codeVerdict?.title || "";
+      document.getElementById("code-verdict-line").textContent = codeVerdict?.line || "";
+      codeVerdictBox.dataset.code = codeVerdict?.code || "";
+      codeVerdictBox.hidden = !codeVerdict?.title;
+
+      reasonsList.innerHTML = "";
+      for (const reason of hasScore ? analysis.quality.reasons || [] : []) {
+        const li = document.createElement("li");
+        li.textContent = reason;
+        reasonsList.appendChild(li);
+      }
+      reasonsList.hidden = !reasonsList.childElementCount;
+
+      drawScope();
+      playhead.style.left = "0%";
+      dnaNow.textContent = "Click a note to play";
+      drawDna();
+      updateTrackLabel();
+      updateTransportReadout();
+    }
+
+    function showTrack(wav, submission) {
+      const url = URL.createObjectURL(wav);
+      const previous = finishedTrack;
+      previous?.analysisController?.abort();
+      finishedTrack = {...submission, url, previousGeneration: false, playCuePending: true};
+      btnTransport?.classList.remove("ready-cue");
+      player.pause();
+      player.src = url;
+      download.href = url;
+      if (midiButton) midiButton.disabled = false;
+      if (shareLinkButton) shareLinkButton.disabled = false;
+      result.hidden = false;
+      clearAnalysis();
+      updateTrackLabel();
+      updateTransportReadout();
+      if (previous) URL.revokeObjectURL(previous.url);
+      return finishedTrack;
+    }
+
+    function clearAnalysis() {
+      currentAnalysis = null;
+      activeLineNumber = -1;
+      firstNoteByLine.clear();
+      noteRects = [];
+      selectedNoteIndex = -1;
+      if (isBrowser) {
+        noteInspector.hidden = true;
+        trackAnalysis.hidden = true;
+        trackGenre.hidden = true;
+        lineCoverage.hidden = true;
+        retryAnalysis.hidden = true;
+        dnaCanvas.removeAttribute("tabindex");
+        updateNoteSelection();
+        document.getElementById("transport-tempo").textContent = "— BPM";
+        dnaNow.textContent = "";
+        playhead.hidden = true;
+        playhead.style.left = "0%";
+        emptyArrangement.textContent = finishedTrack
+          ? "Analyzing notes…"
+          : "Generate a track to see its notes.";
+        emptyArrangement.hidden = false;
+        shareCardButton.disabled = true;
+        drawDna();
+        drawScope();
+      }
+      if (statusBarLeft) statusBarLeft.textContent = "44.1 kHz / 16-bit stereo";
+    }
+
+    function cancelGeneration() {
+      activeRequest?.controller.abort();
+      activeRequest = null;
+      generateButton.disabled = false;
+    }
+
+    function clearTrack() {
+      fileReadVersion++;
+      cancelGeneration();
+      if (isBrowser && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      const previous = finishedTrack;
+      finishedTrack = null;
+      previous?.analysisController?.abort();
+      btnTransport?.classList.remove("ready-cue");
+      if (previous) {
+        player.pause();
+        player.removeAttribute("src");
+        player.load();
+        download.removeAttribute("href");
+        URL.revokeObjectURL(previous.url);
+      }
+      if (midiButton) midiButton.disabled = true;
+      if (shareLinkButton) shareLinkButton.disabled = true;
+      clearAnalysis();
+      status.textContent = "";
+      clearError();
+    }
+
+    function resetPage() {
+      result.hidden = true;
+      clearTrack();
+      uploadedFilename = "";
+      if (fileBadge) fileBadge.textContent = "";
+      if (langSelect) langSelect.value = "auto";
+      editor.value = editor.defaultValue;
+      updateTrackLabel();
+      updateTransportReadout();
+    }
+
+    function clearError() {
+      errorMessage.textContent = "";
+      errorMessage.hidden = true;
+      editor.removeAttribute("aria-invalid");
+      editor.removeAttribute("aria-describedby");
+    }
+
+    function showError(message, code) {
+      status.textContent = "";
+      errorMessage.hidden = false;
+      errorMessage.textContent = message;
+      if (fieldErrors.has(code)) {
+        editor.setAttribute("aria-invalid", "true");
+        editor.setAttribute("aria-describedby", "track-error");
+      }
+    }
+
+    const presenceKey = "beatcoden-presence";
+    let browserId;
+    function getBrowserId() {
+      function updateIdentity() {
+        const now = Date.now();
+        let previous;
+        try { previous = JSON.parse(localStorage.getItem(presenceKey)); } catch {}
+        if (previous?.expires > now) browserId = previous.id;
+        if (!browserId || (previous && previous.expires <= now)) {
+          browserId = crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),
+            byte => byte.toString(16).padStart(2, "0")).join("");
+        }
+        try {
+          localStorage.setItem(presenceKey, JSON.stringify({id: browserId, expires: now + 90_000}));
+        } catch {}
+        return browserId;
+      }
+
+      return navigator.locks?.request(presenceKey, updateIdentity) ?? updateIdentity();
+    }
+
+    function postSource(path, {submittedText, lang, filename, repeat}, signal, renderBrowserId) {
+      const params = [];
+      if (lang && lang !== "auto") params.push(`lang=${encodeURIComponent(lang)}`);
+      if (repeat) params.push("repeat=true");
+      const url = params.length ? `${path}?${params.join("&")}` : path;
+      const headers = {"Content-Type": "text/plain; charset=UTF-8"};
+      if (filename) headers["X-Source-Filename"] = encodeURIComponent(filename);
+      if (renderBrowserId) headers["X-Beatcoden-Browser"] = renderBrowserId;
+      return fetch(url, {
+        method: "POST", headers, cache: "no-store", body: submittedText, signal
+      });
+    }
+
+    async function requireResponse(response, type, message) {
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        const code = payload?.error?.code;
+        throw Object.assign(new Error(requestErrors.get(code) ?? message), {code, display: true});
+      }
+      if (response.headers.get("content-type")?.split(";")[0] !== type) {
+        throw new Error("Unexpected response type");
+      }
+      return response;
+    }
+
+    async function fetchAudio(path, submission, signal, type, message) {
+      const renderBrowserId = isBrowser ? await getBrowserId() : undefined;
+      const response = await postSource(path, submission, signal, renderBrowserId);
+      await requireResponse(response, type, message);
+      // Read into memory first: Chrome can fail response.blob() for a ~13 MB WAV when it
+      // cannot page the blob to disk, while arrayBuffer() still succeeds.
+      const blob = new Blob([await response.arrayBuffer()], {type});
+      if (!blob.size) throw new Error("Empty audio response");
+      return blob;
+    }
+
+    async function fetchAnalysis(submission, signal, message) {
+      const response = await postSource("/api/v1/analyze", submission, signal);
+      await requireResponse(response, "application/json", message);
+      return response.json();
+    }
+
+    async function loadTrackAnalysis(track, controller, request) {
+      track.analysisController = controller;
+      retryAnalysis.hidden = true;
+      emptyArrangement.textContent = "Analyzing notes…";
+      const analysis = await request;
+      if (finishedTrack !== track || track.analysisController !== controller) return;
+      track.analysisController = null;
+      if (analysis) {
+        renderAnalysis(analysis);
+      } else {
+        emptyArrangement.textContent = "Note analysis failed. The track is ready to play.";
+        retryAnalysis.hidden = false;
+      }
+    }
+
+    // Load source from a public GitHub file or gist. The browser fetches it directly and the
+    // server never sees the link. No other host is ever contacted.
+    const GITHUB_RAW = "https://raw.githubusercontent.com";
+    const GITHUB_API = "https://api.github.com";
+    const GITHUB_FETCH_HOSTS = new Set(["raw.githubusercontent.com", "api.github.com"]);
+    const SOURCE_MAX_BYTES = 100000;
+    const SOURCE_MAX_LINES = 2000;
+    // CRLF normalization can remove one byte per line and decoding can strip a UTF-8 BOM.
+    const RAW_SOURCE_MAX_BYTES = SOURCE_MAX_BYTES + SOURCE_MAX_LINES + 3;
+    const GIST_RESPONSE_MAX_BYTES = 4000000;
+    const COMMIT_SHA = /^[0-9a-f]{40}$/i;
+    const GIST_ID = /^(?:[0-9]+|[0-9a-f]{20,40})$/i;
+    const githubMessages = {
+      invalid: "Paste a GitHub file link (github.com/…/blob/…), a raw.githubusercontent.com link or a gist link.",
+      notFound: "GitHub file not found. Only public repositories and gists can be loaded.",
+      rateLimited: "GitHub rate limit reached. Try again later, or open the file instead.",
+      network: "Could not reach GitHub. Check the link and your connection.",
+      tooLarge: "File exceeds the limit of 100,000 UTF-8 bytes or 2,000 lines.",
+      notText: "Could not read the file as UTF-8 text.",
+      gistTooLarge: "This gist is too large to load in the browser.",
+      gistNoFile: "This gist has no matching file.",
+    };
+
+    function githubError(message) {
+      return Object.assign(new Error(message), {display: true});
+    }
+
+    function githubRepoTarget(owner, repo, ref, path) {
+      if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(owner ?? "")) return null;
+      if (!/^[A-Za-z0-9._-]{1,100}$/.test(repo ?? "") || !ref || !path.length) return null;
+      return {kind: "repo", owner, repo, ref, path: path.join("/"), filename: path.at(-1)};
+    }
+
+    function githubPathSegments(pathname) {
+      try {
+        const segments = pathname.split("/").filter(Boolean).map(decodeURIComponent);
+        return segments.some(part => part.includes("/") || part === "." || part === "..") ? null : segments;
+      } catch {
+        return null;
+      }
+    }
+
+    function parseGithubSource(input) {
+      let text = String(input ?? "").trim();
+      if (GIST_ID.test(text)) return {kind: "gist", id: text.toLowerCase(), revision: "", file: "", anchor: ""};
+      if (!/^[a-z][a-z\d+.-]*:/i.test(text)) text = "https://" + text;
+      let url;
+      try { url = new URL(text); } catch { return null; }
+      if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || url.port) return null;
+      const segments = githubPathSegments(url.pathname);
+      if (!segments) return null;
+      const host = url.hostname.toLowerCase();
+      if (host === "github.com" || host === "www.github.com") {
+        const [owner, repo, view, ref, ...path] = segments;
+        return view === "blob" || view === "raw" ? githubRepoTarget(owner, repo, ref, path) : null;
+      }
+      if (host === "raw.githubusercontent.com") {
+        let [owner, repo, ...rest] = segments;
+        if (rest[0] === "refs" && (rest[1] === "heads" || rest[1] === "tags")) rest = rest.slice(2);
+        const [ref, ...path] = rest;
+        return githubRepoTarget(owner, repo, ref, path);
+      }
+      if (host === "gist.github.com") {
+        const parts = segments.length === 1 ? ["", ...segments] : segments;
+        const [, id, revision = ""] = parts;
+        if (parts.length > 3 || !GIST_ID.test(id ?? "")) return null;
+        if (revision && !COMMIT_SHA.test(revision)) return null;
+        const anchor = url.hash.startsWith("#file-") ? url.hash.slice(6).toLowerCase() : "";
+        return {kind: "gist", id: id.toLowerCase(), revision: revision.toLowerCase(), file: "", anchor};
+      }
+      if (host === "gist.githubusercontent.com") {
+        const [, id, view, ...rest] = segments;
+        const revision = rest.length === 2 && COMMIT_SHA.test(rest[0]) ? rest[0].toLowerCase() : "";
+        if (view !== "raw" || !GIST_ID.test(id ?? "") || rest.length !== (revision ? 2 : 1)) return null;
+        return {kind: "gist", id: id.toLowerCase(), revision, file: rest.at(-1), anchor: ""};
+      }
+      return null;
+    }
+
+    function discardBody(response) {
+      try { response.body?.cancel().catch(() => {}); } catch {}
+    }
+
+    async function githubRequest(url, signal, accept) {
+      if (!GITHUB_FETCH_HOSTS.has(new URL(url).hostname)) throw githubError(githubMessages.invalid);
+      let response;
+      try {
+        response = await fetch(url, {
+          signal, credentials: "omit", referrerPolicy: "no-referrer",
+          headers: accept ? {Accept: accept} : {},
+        });
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        throw githubError(githubMessages.network);
+      }
+      if (response.url && !GITHUB_FETCH_HOSTS.has(new URL(response.url).hostname)) {
+        discardBody(response);
+        throw githubError(githubMessages.network);
+      }
+      if (!response.ok) {
+        discardBody(response);
+        if (response.status === 404) throw githubError(githubMessages.notFound);
+        if (response.status === 403 || response.status === 429) throw githubError(githubMessages.rateLimited);
+        throw githubError(`GitHub answered with HTTP ${response.status}. Try again.`);
+      }
+      return response;
+    }
+
+    async function readLimitedBytes(response, limit, message) {
+      if (Number(response.headers?.get("content-length")) > limit) {
+        discardBody(response);
+        throw githubError(message);
+      }
+      if (typeof response.body?.getReader !== "function") {
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        if (bytes.length > limit) throw githubError(message);
+        return bytes;
+      }
+      const reader = response.body.getReader();
+      const chunks = [];
+      let total = 0;
+      for (;;) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        total += value.length;
+        if (total > limit) {
+          reader.cancel().catch(() => {});
+          throw githubError(message);
+        }
+        chunks.push(value);
+      }
+      const bytes = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.length;
+      }
+      return bytes;
+    }
+
+    function checkSourceText(text) {
+      const normalized = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+      const lines = normalized.split("\n", SOURCE_MAX_LINES + 2).length - Number(normalized.endsWith("\n"));
+      if (new TextEncoder().encode(normalized).length > SOURCE_MAX_BYTES || lines > SOURCE_MAX_LINES) {
+        throw githubError(githubMessages.tooLarge);
+      }
+      return normalized;
+    }
+
+    function gistFileMatches(file, target) {
+      if (target.file) return file.filename === target.file;
+      const slug = file.filename.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const anchor = target.anchor.replace(/[^a-z0-9]+/g, "-");
+      // Line anchors look like #file-app-py-L10 or #file-app-py-L10-L20.
+      return anchor === slug ||
+        (anchor.startsWith(slug) && /^-l\d+(?:-l\d+)?$/.test(anchor.slice(slug.length)));
+    }
+
+    async function fetchGithubSource(target, signal) {
+      if (target.kind === "repo") {
+        const path = [target.ref, ...target.path.split("/")].map(encodeURIComponent).join("/");
+        const response = await githubRequest(`${GITHUB_RAW}/${target.owner}/${target.repo}/${path}`, signal);
+        const bytes = await readLimitedBytes(response, RAW_SOURCE_MAX_BYTES, githubMessages.tooLarge);
+        let text;
+        try {
+          text = new TextDecoder("utf-8", {fatal: true}).decode(bytes);
+        } catch {
+          throw githubError(githubMessages.notText);
+        }
+        const {owner, repo, ref} = target;
+        return {text: checkSourceText(text), filename: target.filename,
+          origin: {kind: "repo", owner, repo, ref, path: target.path}};
+      }
+      const revision = target.revision ? `/${target.revision}` : "";
+      const response = await githubRequest(`${GITHUB_API}/gists/${encodeURIComponent(target.id)}${revision}`,
+        signal, "application/vnd.github+json");
+      const bytes = await readLimitedBytes(response, GIST_RESPONSE_MAX_BYTES, githubMessages.gistTooLarge);
+      let gist;
+      try {
+        gist = JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        throw githubError(githubMessages.network);
+      }
+      const files = Object.values(gist?.files ?? {}).filter(file => typeof file?.filename === "string");
+      const file = target.file || target.anchor ? files.find(item => gistFileMatches(item, target)) : files[0];
+      if (!file) throw githubError(githubMessages.gistNoFile);
+      if (file.truncated || file.size > RAW_SOURCE_MAX_BYTES) throw githubError(githubMessages.tooLarge);
+      if (typeof file.content !== "string") throw githubError(githubMessages.notText);
+      const latest = gist.history?.[0]?.version;
+      const pinned = target.revision || (COMMIT_SHA.test(latest ?? "") ? latest.toLowerCase() : "");
+      return {text: checkSourceText(file.content), filename: file.filename,
+        origin: {kind: "gist", id: target.id, revision: pinned, file: file.filename}};
+    }
+
+    // A short share link names the file at a fixed commit instead of carrying the code.
+    async function resolveGithubPin(origin, text, signal) {
+      if (origin.kind === "gist") {
+        if (!origin.revision) return null;
+        return {scheme: "gist", path: [origin.id, origin.revision, origin.file].map(encodeURIComponent).join("/")};
+      }
+      let sha = COMMIT_SHA.test(origin.ref) ? origin.ref.toLowerCase() : "";
+      if (!sha) {
+        const response = await githubRequest(
+          `${GITHUB_API}/repos/${origin.owner}/${origin.repo}/commits/${encodeURIComponent(origin.ref)}`,
+          signal, "application/vnd.github.sha");
+        const resolved = new TextDecoder().decode(await readLimitedBytes(response, 200, githubMessages.network)).trim();
+        if (!COMMIT_SHA.test(resolved)) return null;
+        sha = resolved.toLowerCase();
+        // The branch may have moved since the import: pin only a commit with the same file.
+        const pinned = await fetchGithubSource({...origin, kind: "repo", ref: sha}, signal);
+        if (pinned.text !== text) return null;
+      }
+      const path = origin.path.split("/").map(encodeURIComponent).join("/");
+      return {scheme: "gh", path: `${origin.owner}/${origin.repo}/${sha}/${path}`};
+    }
+
+    function githubShareFragment(pin, {lang, repeat}) {
+      return `#${pin.scheme}=1.${encodeURIComponent(lang || "auto")}.${repeat ? "1" : "0"}.${pin.path}`;
+    }
+
+    function parseGithubShareHash(hash) {
+      const match = /^#(gh|gist)=1\.([^.]*)\.([01])\.(.+)$/.exec(hash);
+      if (!match) return null;
+      let lang;
+      try { lang = decodeURIComponent(match[2]); } catch { return null; }
+      const parts = githubPathSegments(match[4]);
+      if (!parts || parts.length !== match[4].split("/").length) return null;
+      let target = null;
+      if (match[1] === "gh") {
+        const [owner, repo, sha, ...path] = parts;
+        if (COMMIT_SHA.test(sha ?? "")) target = githubRepoTarget(owner, repo, sha.toLowerCase(), path);
+      } else {
+        const [id, revision, file] = parts;
+        if (parts.length === 3 && GIST_ID.test(id) && COMMIT_SHA.test(revision)) {
+          target = {kind: "gist", id: id.toLowerCase(), revision: revision.toLowerCase(), file, anchor: ""};
+        }
+      }
+      return target && {target, lang, repeat: match[3] === "1"};
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (activeRequest) return;
+
+      const submission = {
+        submittedText: editor.value,
+        lang: langSelect?.value,
+        filename: uploadedFilename,
+        repeat: false,
+      };
+      const controller = new AbortController();
+      const request = {submission, controller};
+      activeRequest = request;
+      generateButton.disabled = true;
+      if (finishedTrack) finishedTrack.previousGeneration = true;
+      updateTrackLabel();
+      clearError();
+      status.textContent = "Generating track…";
+
+      const analysis = isBrowser
+        ? fetchAnalysis(submission, controller.signal, failureMessage).catch(() => null)
+        : null;
+
+      try {
+        const wav = await fetchAudio("/api/v1/tracks", submission, controller.signal,
+          "audio/wav", failureMessage);
+        if (activeRequest === request) {
+          if (!matchesCurrentSource(submission)) {
+            handleSourceChange();
+            return;
+          }
+          const track = showTrack(wav, submission);
+          if (analysis) void loadTrackAnalysis(track, controller, analysis);
+          status.textContent = "";
+        }
+      } catch (error) {
+        controller.abort();
+        if (activeRequest === request) {
+          showError(error.display ? error.message : failureMessage, error.code);
+        }
+      } finally {
+        if (activeRequest === request) {
+          activeRequest = null;
+          generateButton.disabled = false;
+        }
+      }
+    });
+
+    if (isBrowser) {
+      // Color theme
+      const themeSelect = document.getElementById("theme-select");
+      try {
+        const themeMigrations = {
+          tape: "session",
+          console: "grid",
+          bitwig: "grid",
+          synth: "wavetable",
+          blueprint: "spectrum",
+          analyzer: "spectrum",
+          fabfilter: "spectrum",
+        };
+        const previous = localStorage.getItem("beatcoden-theme") ?? localStorage.getItem("monostereo-theme")
+          ?? localStorage.getItem("synthax-theme");
+        const saved = themeMigrations[previous] ?? previous;
+        if ([...themeSelect.options].some(option => option.value === saved)) themeSelect.value = saved;
+      } catch {}
+      document.documentElement.dataset.theme = themeSelect.value;
+      themeSelect.addEventListener("change", () => {
+        document.documentElement.dataset.theme = themeSelect.value;
+        try { localStorage.setItem("beatcoden-theme", themeSelect.value); } catch {}
+        drawScope();
+        drawDna();
+      });
+
+      const onlineCount = document.getElementById("online-count");
+      let presencePending = false;
+      async function refreshPresence() {
+        if (presencePending) return;
+        presencePending = true;
+        try {
+          const id = await getBrowserId();
+          const response = await fetch("/api/v1/presence", {
+            method: "POST",
+            headers: {"X-Beatcoden-Browser": id},
+            cache: "no-store",
+          });
+          if (!response.ok) throw new Error("Presence unavailable");
+          const data = await response.json();
+          onlineCount.textContent = data.online_visitors;
+        } catch {
+          onlineCount.textContent = "—";
+        } finally {
+          presencePending = false;
+        }
+      }
+
+      refreshPresence();
+      window.setInterval(refreshPresence, 20000);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) refreshPresence();
+      });
+      drawScope();
+      new ResizeObserver(drawDna).observe(dnaCanvas);
+
+
+      // Custom Hardware Transport Controls
+      function togglePlayback() {
+        if (!player.src) return;
+        ensureAudioAnalyser();
+        if (audioCtx?.state === "suspended") audioCtx.resume().catch(() => {});
+        if (player.paused || player.ended) {
+          player.play().catch(() => {});
+        } else {
+          player.pause();
+        }
+      }
+      btnTransport.addEventListener("click", togglePlayback);
+      retryAnalysis.addEventListener("click", () => {
+        const track = finishedTrack;
+        if (!track || track.analysisController) return;
+        const controller = new AbortController();
+        const request = fetchAnalysis(track, controller.signal, "Note analysis failed.").catch(() => null);
+        void loadTrackAnalysis(track, controller, request);
+      });
+      btnLoop.addEventListener("click", () => {
+        player.loop = !player.loop;
+        btnLoop.setAttribute("aria-pressed", String(player.loop));
+      });
+
+      scrubTrack?.addEventListener("input", () => {
+        if (Number.isFinite(player.duration) && player.duration > 0) {
+          player.currentTime = scrubTrack.valueAsNumber;
+        }
+      });
+
+      player.addEventListener("loadedmetadata", () => updateTransportReadout());
+      player.addEventListener("play", () => {
+        btnTransport.classList.remove("ready-cue");
+        ensureAudioAnalyser();
+        if (audioCtx?.state === "suspended") audioCtx.resume().catch(() => {});
+        syncPlayhead();
+      });
+      player.addEventListener("pause", () => {
+        syncPlayhead();
+      });
+      player.addEventListener("ended", () => {
+        syncPlayhead();
+      });
+      player.addEventListener("seeked", () => syncPlayhead());
+
+      document.getElementById("btn-clear-code")?.addEventListener("click", () => {
+        clearTrack();
+        editor.value = "";
+        uploadedFilename = "";
+        if (fileBadge) fileBadge.textContent = "";
+        if (langSelect) langSelect.value = "auto";
+        updateTrackLabel();
+        updateTransportReadout();
+        editor.focus();
+      });
+
+      // Keyboard shortcuts (Ctrl+Enter to synthesize, Space to play/pause outside inputs)
+      window.addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          form.requestSubmit();
+        } else if (
+          event.code === "Space" &&
+          !document.activeElement?.matches("textarea, input, select, button, a[href]") &&
+          player.src
+        ) {
+          event.preventDefault();
+          btnTransport?.click();
+        }
+      });
+
+      dnaCanvas?.addEventListener("click", (event) => {
+        if (!currentAnalysis || !Number.isFinite(player.duration)) return;
+        const rect = dnaCanvas.getBoundingClientRect();
+        const x = event.clientX - rect.left - dnaCanvas.clientLeft;
+        const y = event.clientY - rect.top - dnaCanvas.clientTop;
+        const hit = noteRects.findLastIndex(note => x >= note.x && x <= note.x + note.width &&
+          y >= note.y - 2 && y <= note.y + note.height + 2);
+        if (hit !== -1) {
+          selectNote(hit, true);
+          return;
+        }
+        const time = x / dnaCanvas.clientWidth * currentAnalysis.duration_seconds;
+        player.currentTime = Math.max(0, Math.min(time, player.duration));
+        syncPlayhead();
+      });
+      dnaCanvas.addEventListener("keydown", (event) => {
+        if (!noteRects.length || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          const direction = event.key === "ArrowLeft" ? -1 : 1;
+          const next = selectedNoteIndex === -1
+            ? (direction === 1 ? 0 : noteRects.length - 1)
+            : Math.max(0, Math.min(noteRects.length - 1, selectedNoteIndex + direction));
+          selectNote(next);
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          selectNote(Math.max(0, selectedNoteIndex), true);
+        }
+      });
+      noteLine.addEventListener("click", showSelectedSource);
+
+      // File Upload & Drag-and-Drop
+      const filePicker = document.getElementById("file-picker");
+      const editorDeck = document.getElementById("editor-deck");
+      async function loadCodeFile(file) {
+        if (!file) return;
+        const version = ++fileReadVersion;
+        const maxBytes = 100000;
+        const maxLines = 2000;
+        // CRLF normalization can remove one byte per line and decoding can strip a UTF-8 BOM.
+        if (file.size > maxBytes + maxLines + 3) {
+          showError("File exceeds the limit of 100,000 UTF-8 bytes or 2,000 lines.");
+          return;
+        }
+        let text;
+        try {
+          const bytes = await file.arrayBuffer();
+          if (version !== fileReadVersion) return;
+          text = new TextDecoder("utf-8", {fatal: true}).decode(bytes).replace(/\r\n?/g, "\n");
+        } catch {
+          if (version === fileReadVersion) showError("Could not read the file as UTF-8 text.");
+          return;
+        }
+        const lines = text.split("\n").length - Number(text.endsWith("\n"));
+        if (new TextEncoder().encode(text).length > maxBytes || lines > maxLines) {
+          showError("File exceeds the limit of 100,000 UTF-8 bytes or 2,000 lines.");
+          return;
+        }
+        editor.value = text;
+        uploadedFilename = file.name;
+        if (fileBadge) fileBadge.textContent = file.name;
+        if (langSelect) langSelect.value = "auto";
+        handleSourceChange();
+      }
+      document.getElementById("btn-upload-file")?.addEventListener("click", () => filePicker?.click());
+      filePicker?.addEventListener("change", () => {
+        const file = filePicker.files?.[0];
+        filePicker.value = "";
+        loadCodeFile(file);
+      });
+      editorDeck?.addEventListener("dragover", (e) => { e.preventDefault(); editorDeck.classList.add("drag-over"); });
+      editorDeck?.addEventListener("dragleave", () => editorDeck.classList.remove("drag-over"));
+      editorDeck?.addEventListener("drop", (e) => {
+        e.preventDefault();
+        editorDeck.classList.remove("drag-over");
+        if (e.dataTransfer?.files?.length) loadCodeFile(e.dataTransfer.files[0]);
+      });
+
+      // GitHub import: behaves like opening a file, with the file name driving language detection.
+      const githubButton = document.getElementById("btn-github");
+      const githubPanel = document.getElementById("github-import");
+      const githubUrl = document.getElementById("github-url");
+      const githubLoadingText = "Loading from GitHub…";
+      let githubLoad = null;
+      let githubImport = null;
+
+      async function importFromGithub(target, settings = null) {
+        githubLoad?.abort();
+        const controller = new AbortController();
+        githubLoad = controller;
+        const version = ++fileReadVersion;
+        clearError();
+        status.textContent = githubLoadingText;
+        try {
+          const source = await fetchGithubSource(target, controller.signal);
+          if (githubLoad !== controller || version !== fileReadVersion) return false;
+          editor.value = source.text;
+          uploadedFilename = source.filename;
+          fileBadge.textContent = source.filename;
+          const lang = settings?.lang;
+          langSelect.value = [...langSelect.options].some(option => option.value === lang) ? lang : "auto";
+          githubImport = {text: source.text, filename: source.filename, origin: source.origin, pin: null};
+          status.textContent = "";
+          handleSourceChange();
+          return true;
+        } catch (error) {
+          if (githubLoad === controller && version === fileReadVersion && !controller.signal.aborted) {
+            showError(error.display ? error.message : githubMessages.network);
+          }
+          return false;
+        } finally {
+          if (githubLoad === controller) githubLoad = null;
+          if (!githubLoad && status.textContent === githubLoadingText) status.textContent = "";
+        }
+      }
+
+      function cancelGithubLoad() {
+        githubLoad?.abort();
+        githubLoad = null;
+      }
+
+      function setGithubPanel(open) {
+        githubPanel.hidden = !open;
+        githubButton.setAttribute("aria-expanded", String(open));
+        if (open) githubUrl.focus();
+      }
+
+      function markGithubUrl(invalid) {
+        if (invalid) {
+          githubUrl.setAttribute("aria-invalid", "true");
+          githubUrl.setAttribute("aria-describedby", "track-error");
+        } else {
+          githubUrl.removeAttribute("aria-invalid");
+          githubUrl.removeAttribute("aria-describedby");
+        }
+      }
+
+      async function loadGithubUrl() {
+        const target = parseGithubSource(githubUrl.value);
+        markGithubUrl(!target);
+        if (!target) {
+          cancelGithubLoad();
+          showError(githubMessages.invalid);
+          githubUrl.focus();
+          return;
+        }
+        if (await importFromGithub(target)) {
+          setGithubPanel(false);
+          editor.focus();
+        } else if (!errorMessage.hidden) {
+          markGithubUrl(true);
+        }
+      }
+
+      async function githubShareUrl(track) {
+        const source = githubImport;
+        if (!source || track.submittedText !== source.text || track.filename !== source.filename) return "";
+        source.pin ??= resolveGithubPin(source.origin, source.text).catch(() => null);
+        const pin = await source.pin;
+        if (!pin) {
+          source.pin = null;
+          return "";
+        }
+        return `${location.origin}${location.pathname}${location.search}${githubShareFragment(pin, track)}`;
+      }
+
+      async function openGithubShare(hash) {
+        const shared = hash.length <= MAX_SHARE_URL_LENGTH ? parseGithubShareHash(hash) : null;
+        if (!shared) {
+          showError("Could not open this share link.");
+          return;
+        }
+        if (await importFromGithub(shared.target, shared) && hash === location.hash) form.requestSubmit();
+      }
+
+      githubButton.addEventListener("click", () => setGithubPanel(githubPanel.hidden));
+      document.getElementById("btn-github-load").addEventListener("click", loadGithubUrl);
+      githubUrl.addEventListener("input", () => markGithubUrl(false));
+      githubUrl.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.ctrlKey && !event.metaKey) {
+          event.preventDefault();
+          loadGithubUrl();
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          setGithubPanel(false);
+          githubButton.focus();
+        }
+      });
+
+      // MIDI Export
+      midiButton?.addEventListener("click", async () => {
+        const track = finishedTrack;
+        if (!track) return;
+        const message = "Could not export MIDI. Try again.";
+        midiButton.disabled = true;
+        clearError();
+        try {
+          const blob = await fetchAudio("/api/v1/midi", track, undefined, "audio/midi", message);
+          if (finishedTrack !== track) return;
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "beatcoden-score.mid";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        } catch (error) {
+          if (finishedTrack === track) showError(error.display ? error.message : message);
+        } finally {
+          if (finishedTrack === track) midiButton.disabled = false;
+        }
+      });
+
+      // Shareable beatcoden sound passport (PNG)
+      shareCardButton?.addEventListener("click", () => {
+        if (!currentAnalysis) return;
+        const analysis = currentAnalysis;
+        const card = document.createElement("canvas");
+        card.width = 1200;
+        card.height = 630;
+        const c = card.getContext("2d");
+        const palette = getComputedStyle(document.documentElement);
+        const accent = palette.getPropertyValue("--accent");
+        const ink = palette.getPropertyValue("--oled-ink");
+
+        c.fillStyle = palette.getPropertyValue("--chassis");
+        c.fillRect(0, 0, 1200, 630);
+        c.fillStyle = palette.getPropertyValue("--oled-bg");
+        c.fillRect(36, 36, 1128, 558);
+        c.strokeStyle = accent;
+        c.lineWidth = 3;
+        c.strokeRect(36, 36, 1128, 558);
+
+        const logo = document.querySelector(".brand-logo");
+        if (logo.complete && logo.naturalWidth) {
+          c.drawImage(logo, 76, 64, 256, 56);
+        } else {
+          c.fillStyle = ink;
+          c.font = "700 46px 'Space Grotesk', sans-serif";
+          c.fillText("beatcoden", 76, 108);
+        }
+        c.fillStyle = accent;
+        c.font = "600 20px 'JetBrains Mono', monospace";
+        c.fillText("CODE SOUND PASSPORT", 356, 102);
+
+        const q = analysis.quality.score;
+        const hasScore = analysis.quality.applicable !== false;
+        const border = hasScore && q < 45 ? "--note-error" :
+          hasScore && q < 80 ? "--note-branch" : "--note-clean";
+        c.strokeStyle = palette.getPropertyValue(border);
+        c.lineWidth = 4;
+        c.strokeRect(76, 152, 168, 156);
+        c.fillStyle = ink;
+        c.font = "700 62px 'JetBrains Mono', monospace";
+        c.textAlign = "center";
+        c.fillText(String(hasScore ? q : analysis.stats.nonblank_lines), 160, 240, 150);
+        c.fillStyle = palette.getPropertyValue("--oled-muted");
+        c.font = "600 16px 'JetBrains Mono', monospace";
+        c.fillText(hasScore ? "QUALITY / 100" : "SOURCE LINES", 160, 278);
+        c.textAlign = "left";
+
+        const textWidth = 844;
+        c.fillStyle = ink;
+        c.font = "700 34px 'Space Grotesk', sans-serif";
+        c.fillText(`${currentAnalysis.language.toUpperCase()}  —  ${currentAnalysis.genre}`, 280, 190, textWidth);
+        c.fillStyle = accent;
+        c.font = "500 24px 'JetBrains Mono', monospace";
+        c.fillText(
+          `${analysis.bpm} BPM  ·  ${analysis.root} ${analysis.scale}  ·  ${analysis.duration_seconds.toFixed(1)}s`,
+          280,
+          230,
+          textWidth
+        );
+        c.fillStyle = palette.getPropertyValue("--oled-muted");
+        c.font = "400 19px 'IBM Plex Sans', sans-serif";
+        c.fillText(currentAnalysis.verdict || "", 280, 266, textWidth);
+
+        const codeVerdict = analysis.quality.verdict;
+        if (codeVerdict?.title) {
+          c.fillStyle = accent;
+          c.font = "700 30px 'Space Grotesk', sans-serif";
+          c.fillText(`“${codeVerdict.title}”`, 280, 310, textWidth);
+          c.fillStyle = ink;
+          c.font = "italic 400 21px 'IBM Plex Sans', sans-serif";
+          c.fillText(codeVerdict.line || "", 280, 342, textWidth);
+        }
+
+        if (dnaCanvas) {
+          c.drawImage(dnaCanvas, 76, 372, 1048, 182);
+        }
+
+        card.toBlob((blob) => {
+          if (!blob || currentAnalysis !== analysis) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          const suffix = hasScore ? `-${q}` : "";
+          a.download = `beatcoden-${analysis.language}${suffix}.png`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        });
+      });
+
+      // Share the source and render settings in the fragment, with no server storage.
+      const MAX_SHARE_URL_LENGTH = 8192;
+      const MAX_SHARE_SOURCE_BYTES = 100000;
+      const BIDI_CONTROLS = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+
+      function bytesToBase64Url(bytes) {
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        }
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+
+      function base64UrlToBytes(text) {
+        const padded = text.replace(/-/g, "+").replace(/_/g, "/")
+          + "=".repeat((4 - (text.length % 4)) % 4);
+        const binary = atob(padded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return bytes;
+      }
+
+      async function transformBytes(bytes, StreamCtor) {
+        const stream = new Blob([bytes]).stream().pipeThrough(new StreamCtor("deflate-raw"));
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+
+      async function decompressSource(bytes) {
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        const reader = stream.getReader();
+        const output = new Uint8Array(MAX_SHARE_SOURCE_BYTES);
+        let offset = 0;
+        try {
+          for (;;) {
+            const {done, value} = await reader.read();
+            if (done) return output.subarray(0, offset);
+            if (offset + value.length > output.length) {
+              await reader.cancel();
+              return null;
+            }
+            output.set(value, offset);
+            offset += value.length;
+          }
+        } finally {
+          reader.releaseLock();
+        }
+      }
+
+      async function buildShareUrl(submission) {
+        const encoder = new TextEncoder();
+        const raw = encoder.encode(submission.submittedText);
+        let version = "2";
+        let payload = raw;
+        if (typeof CompressionStream === "function") {
+          version = "3";
+          payload = await transformBytes(raw, CompressionStream);
+        }
+        const lang = encodeURIComponent(submission.lang || "auto");
+        const filename = lang === "auto" ? bytesToBase64Url(encoder.encode(submission.filename)) : "";
+        const mode = submission.repeat ? "1" : "0";
+        const base = `${location.origin}${location.pathname}${location.search}`;
+        return `${base}#s=${version}.${lang}.${mode}.${filename}.${bytesToBase64Url(payload)}`;
+      }
+
+      async function decodeShareHash(hash) {
+        if (!hash.startsWith("#s=") || hash.length > MAX_SHARE_URL_LENGTH) return null;
+        const parts = hash.slice(3).split(".");
+        const [version, encodedLang] = parts;
+        const legacy = version === "0" || version === "1";
+        const current = version === "2" || version === "3";
+        if (!(legacy && parts.length === 3) && !(current && parts.length === 5)) return null;
+        const [mode, encodedFilename, encodedBody] = legacy ? ["0", "", parts[2]] : parts.slice(2);
+        if (mode !== "0" && mode !== "1") return null;
+        const rawBytes = base64UrlToBytes(encodedBody);
+        const compressed = version === "1" || version === "3";
+        if (compressed && typeof DecompressionStream !== "function") return null;
+        const decodedBytes = compressed ? await decompressSource(rawBytes) : rawBytes;
+        if (!decodedBytes || decodedBytes.length > MAX_SHARE_SOURCE_BYTES) return null;
+        const decoder = new TextDecoder("utf-8", {fatal: true, ignoreBOM: true});
+        let text = decoder.decode(decodedBytes).replace(/\r\n?/g, "\n");
+        if (legacy) text = text.replace(BIDI_CONTROLS, "");
+        const lineCount = text.split("\n", 2002).length - Number(text.endsWith("\n"));
+        if (!text.trim() || lineCount > 2000) return null;
+        const filename = decoder.decode(base64UrlToBytes(encodedFilename));
+        return {text, lang: decodeURIComponent(encodedLang), filename, repeat: mode === "1"};
+      }
+
+      let shareResetTimer = 0;
+      shareLinkButton?.addEventListener("click", async () => {
+        const track = finishedTrack;
+        if (!track) return;
+        clearError();
+        try {
+          const pinnedUrl = await githubShareUrl(track);
+          const shareUrl = pinnedUrl || await buildShareUrl(track);
+          if (shareUrl.length > MAX_SHARE_URL_LENGTH) {
+            showError("This snippet is too large for a share link. Export WAV or PNG instead.");
+            return;
+          }
+          let copied = false;
+          if (navigator.clipboard?.writeText) {
+            try {
+              await navigator.clipboard.writeText(shareUrl);
+              copied = true;
+            } catch {}
+          }
+          if (!copied) {
+            history.replaceState(null, "", shareUrl);
+          }
+          shareLinkButton.textContent = copied ? "Copied" : "Linked";
+          const linkKind = pinnedUrl ? "Link to the GitHub source" : "Link with source code";
+          status.textContent = copied
+            ? `${linkKind} copied.`
+            : `${linkKind} placed in the address bar.`;
+          clearTimeout(shareResetTimer);
+          shareResetTimer = setTimeout(() => {
+            shareLinkButton.textContent = "Share code";
+          }, 2200);
+        } catch {
+          showError("Could not copy the share link. Try again.");
+        }
+      });
+
+      editor.addEventListener("scroll", syncPreviewScroll);
+      codeLineButtons.addEventListener("focusin", (event) => {
+        const button = event.target.closest("button.source-line-number");
+        if (!button) return;
+        const previous = codeLineButtons.querySelector('button[tabindex="0"]');
+        if (previous) previous.tabIndex = -1;
+        button.tabIndex = 0;
+        gutterFocusLine = Number(button.dataset.line);
+      });
+      codeLineButtons.addEventListener("keydown", (event) => {
+        const offsets = {ArrowUp: -1, ArrowDown: 1, Home: -Infinity, End: Infinity};
+        const offset = offsets[event.key];
+        if (offset === undefined) return;
+        const buttons = Array.from(codeLineButtons.querySelectorAll("button"));
+        const index = buttons.indexOf(event.target);
+        if (index < 0) return;
+        event.preventDefault();
+        buttons[Math.max(0, Math.min(buttons.length - 1, index + offset))].focus();
+      });
+      codeLineActions.addEventListener("scroll", () => {
+        editor.scrollTop = codeLineActions.scrollTop;
+      });
+      new ResizeObserver(syncPreviewScroll).observe(editor);
+      refreshPreview();
+      langSelect.addEventListener("change", handleSourceChange);
+      const languageNames = new Map(Array.from(langSelect.options, option => [option.value, option.dataset.name || option.text]));
+      const entries = Object.entries(codeExamples).map(([id, {language, title}]) => [
+        id, `${languageNames.get(language)} · ${title}`
+      ]);
+      entries.sort((a, b) => a[1].localeCompare(b[1]));
+      for (const [id, label] of entries) examples.add(new Option(label, id));
+
+      examples.addEventListener("change", () => {
+        const example = exampleById[examples.value];
+        if (!example) return;
+        clearTrack();
+        uploadedFilename = "";
+        fileBadge.textContent = "";
+        editor.value = example.source;
+        langSelect.value = example.language;
+        updateTrackLabel();
+        updateTransportReadout();
+      });
+
+      async function openSharedSource() {
+        const hash = location.hash;
+        if (hash.startsWith("#gh=") || hash.startsWith("#gist=")) {
+          await openGithubShare(hash);
+          return;
+        }
+        if (!hash.startsWith("#s=")) return;
+        cancelGithubLoad();
+        const version = fileReadVersion;
+        const shared = await decodeShareHash(hash).catch(() => null);
+        if (hash !== location.hash || fileReadVersion !== version) return;
+        if (!shared) {
+          showError("Could not open this share link.");
+          return;
+        }
+        uploadedFilename = shared.filename;
+        if (fileBadge) fileBadge.textContent = shared.filename;
+        editor.value = shared.text;
+        langSelect.value = [...langSelect.options].some(option => option.value === shared.lang)
+          ? shared.lang : "auto";
+        handleSourceChange();
+        form.requestSubmit();
+      }
+      window.addEventListener("hashchange", openSharedSource);
+      void openSharedSource();
+    }
+
+    editor.addEventListener("input", handleSourceChange);
+    window.addEventListener("pagehide", resetPage);
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) resetPage();
+    });
+    generateButton.disabled = false;
+  </script>
+</body>
+</html>

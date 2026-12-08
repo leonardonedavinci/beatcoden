@@ -1,0 +1,2 @@
+def phase(step):
+    return (step % 16) / 16

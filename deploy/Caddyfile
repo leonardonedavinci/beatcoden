@@ -1,0 +1,25 @@
+# Installed as /etc/caddy/Caddyfile. For another host, replace beatcoden.com.
+# /var/log/caddy must stay owned by caddy:caddy.
+beatcoden.com {
+	encode zstd gzip
+	request_body {
+		max_size 2MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:8000
+	log {
+		output file /var/log/caddy/codemusic.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}
+
+www.beatcoden.com {
+	redir https://beatcoden.com{uri} 308
+}

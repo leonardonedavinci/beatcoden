@@ -1,0 +1,43 @@
+name: Collaboration request
+description: Ask to join beatcoden as a collaborator.
+title: "Collaboration request: "
+labels: ["collaboration"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        beatcoden is **all rights reserved**, and only invited collaborators can open pull requests.
+        Tell us who you are and what you would like to work on. If we agree, GitHub will send you an invitation.
+  - type: textarea
+    id: about
+    attributes:
+      label: About you
+      description: Your background and what you usually build. Links to your work are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: What you would like to work on
+      description: A feature, a fix, a new language or genre, sound design, docs, anything else.
+    validations:
+      required: true
+  - type: dropdown
+    id: time
+    attributes:
+      label: How much time you can give
+      options:
+        - A single change
+        - A few hours a week
+        - More than that
+    validations:
+      required: false
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Terms
+      options:
+        - label: I understand that beatcoden is all rights reserved and that this request gives me no right to copy, run or distribute its code.
+          required: true
+        - label: If I am invited, everything I contribute (code, text, images and other material) becomes the property of leonardonedavinci, who may use, change, license and publish it without restriction.
+          required: true

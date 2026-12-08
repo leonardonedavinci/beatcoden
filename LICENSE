@@ -1,0 +1,66 @@
+beatcoden
+Copyright (c) 2026 leonardonedavinci. All rights reserved.
+
+The source code, documentation, images and other files in this repository
+are published for viewing only.
+
+No license is granted. Without prior written permission from the copyright
+holder, you may not copy, download for use, install, run, host, modify,
+merge, publish, distribute, sublicense or sell this software or any part
+of it, and you may not use it as training data for machine learning.
+
+Viewing this repository on GitHub, and forking it on GitHub to the extent
+GitHub's Terms of Service allow, does not grant any further rights.
+
+Earlier versions of this repository were published under other licenses.
+Those licenses apply only to the versions they were published with.
+
+To ask for permission, open an issue at
+https://github.com/leonardonedavinci/beatcoden/issues
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+-------------------------------------------------------------------------------
+Third-party components
+
+These components keep their own licenses, which this notice does not change:
+
+- Drum and instrument samples in src/codemusic/core/samples/:
+  CC0 1.0 Universal. Sources are listed in NOTICE.txt in that folder.
+
+- Fonts in src/codemusic/web/static/fonts/ (IBM Plex Sans, JetBrains Mono,
+  Space Grotesk): SIL Open Font License 1.1. The full texts are the
+  *-OFL.txt files next to the fonts.
+
+- src/codemusic/web/static/prism-1.30.0.min.js (PrismJS):
+
+  MIT License
+
+  Copyright (c) 2012 Lea Verou
+
+  Permission is hereby granted, free of charge, to any person obtaining a
+  copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to permit
+  persons to whom the Software is furnished to do so, subject to the
+  following conditions:
+
+  The above copyright notice and this permission notice shall be included
+  in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+  OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+  NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+  DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+  OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+  USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+- Python packages installed from PyPI (FastAPI, NumPy, SciPy, Pygments,
+  tree-sitter, tree-sitter-language-pack, Uvicorn) are not part of this
+  repository and are used under their own licenses.

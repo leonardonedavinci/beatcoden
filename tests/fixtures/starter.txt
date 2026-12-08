@@ -1,0 +1,25 @@
+ROOTS = (45, 45, 41, 43)
+MOTIF = (0, 7, 12, 3, 10, 7, 5, 3)
+
+def night_drive(bars=8):
+    score = []
+    for bar in range(bars):
+        root = ROOTS[bar % len(ROOTS)]
+        for step in range(16):
+            if step % 4 == 0:
+                score.append((bar, step, "kick", 36))
+            elif step % 4 == 2:
+                score.append((bar, step, "hat", 42))
+
+            if step % 2:
+                index = (step // 2 + bar) % len(MOTIF)
+                pitch = root + MOTIF[index]
+                if bar % 4 == 3 and step >= 11:
+                    pitch += 12
+                score.append((bar, step, "lead", pitch))
+    return score
+
+pattern = night_drive()
+for bar, step, voice, pitch in pattern:
+    if voice == "lead":
+        print(f"{bar}:{step} {pitch}")

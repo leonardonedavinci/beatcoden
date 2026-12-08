@@ -1,0 +1,20 @@
+beatcoden Studio Sound v2 Hybrid Sample Pack (pack.npz)
+All included audio samples are dedicated to the public domain under CC0 1.0 Universal:
+
+1. LinnDrum LM-2 drum hits (linn_*)
+   Source: https://github.com/EwonRael/BushDrum
+   License: CC0 1.0 Universal (Public Domain)
+
+2. Roland TR-808 drum hits (808_*)
+   Source: https://github.com/tidalcycles/sounds-tr808-fischer (Michael Fischer set)
+   License: CC0 1.0 Universal (Public Domain)
+
+3. Upright Piano, Concert Harp, Violin Section, Contrabass & French Horn
+   (piano_*, harp_*, strings_*, pizzbass_*, arcobass_*, horn_*)
+   Source: https://github.com/sgossner/VSCO-2-CE (Versilian Studios Chamber Orchestra 2 CE)
+   License: CC0 1.0 Universal (Public Domain)
+
+4. Modern Acoustic Snare, Hi-Hat Cymbals, Claps, Clash Cymbals, Bass Drum & Timpani
+   (acou_*, orch_*)
+   Source: https://github.com/sgossner/VCSL (Versilian Community Sample Library)
+   License: CC0 1.0 Universal (Public Domain)

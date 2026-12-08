@@ -1,0 +1,808 @@
+openapi: 3.1.0
+info:
+  title: beatcoden
+  version: 0.5.0
+  description: Аналіз вихідного коду, генерація WAV і MIDI та стан сервісу.
+servers:
+- url: /
+  description: Та сама адреса, з якої відкрито вебсторінку.
+paths:
+  /api/v1/tracks:
+    post:
+      operationId: generateTrack
+      summary: Згенерувати стереотрек
+      description: |
+        Кожен запит виконує окрему генерацію в пам’яті. Однакові вхідні байти та налаштування дають побайтово однаковий WAV у тому самому середовищі. Після виявленого розриву під час рендеру сервер зупиняє роботу, відкидає частковий результат і звільняє робочі буфери.
+      security: []
+      responses:
+        '200':
+          description: Повний WAV тривалістю 8–90 секунд, 44,1 кГц, 16 біт PCM, два канали.
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                const: no-store
+              example: no-store
+          content:
+            audio/wav:
+              schema:
+                $ref: '#/components/schemas/TrackWav'
+              examples:
+                completeWav:
+                  summary: Двійкова відповідь із готовим WAV
+                  description: |
+                    Перші чотири байти тіла мають значення 52 49 46 46 (RIFF, hex). Збережіть повне тіло відповіді як track.wav для прослуховування.
+        '500':
+          description: Збій генерації. Клієнт може повторити запит.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - generation_failed
+              examples:
+                generation_failed:
+                  value:
+                    error:
+                      code: generation_failed
+                      message: Could not generate the track.
+        '400':
+          $ref: '#/components/responses/InvalidCode'
+        '413':
+          $ref: '#/components/responses/CodeTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMedia'
+        '422':
+          $ref: '#/components/responses/InvalidParameters'
+        '429':
+          $ref: '#/components/responses/RenderCapacityExceeded'
+        '499':
+          $ref: '#/components/responses/ClientDisconnected'
+        '503':
+          $ref: '#/components/responses/GrammarUnavailable'
+      parameters:
+      - $ref: '#/components/parameters/lang'
+      - $ref: '#/components/parameters/filename'
+      - $ref: '#/components/parameters/repeat'
+      - $ref: '#/components/parameters/browserId'
+      requestBody:
+        $ref: '#/components/requestBodies/CodeSource'
+  /api/v1/analyze:
+    post:
+      operationId: analyzeTrack
+      summary: Проаналізувати код і партитуру
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/lang'
+      - $ref: '#/components/parameters/filename'
+      - $ref: '#/components/parameters/repeat'
+      requestBody:
+        $ref: '#/components/requestBodies/CodeSource'
+      responses:
+        '200':
+          description: Мова, жанр, аналіз коду та часові мітки нот для підсвітки рядків.
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                const: no-store
+              example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackAnalysis'
+              example:
+                language: python
+                parser: tree-sitter
+                genre: ChillSynth / Lo-Fi Beats
+                kit: lofi
+                bpm: 100
+                root: A
+                scale: dorian
+                bars: 4
+                duration_seconds: 11.6
+                repeat: false
+                verdict: Studio-ready ChillSynth / Lo-Fi Beats with a steady groove and clean tuning.
+                stats:
+                  total_lines: 1
+                  nonblank_lines: 1
+                  functions: 0
+                  loops: 0
+                  branches: 0
+                quality:
+                  applicable: true
+                  score: 100
+                  degradation: 0
+                  cognitive_complexity: 0
+                  syntax_errors: 0
+                  penalties:
+                    nesting: 0.0
+                    long_lines: 0.0
+                    duplication: 0.0
+                    syntax: 0.0
+                    naming: 0.0
+                    smells: 0.0
+                  reasons:
+                  - Clean structure keeps the rhythm steady and the melody in tune.
+                  verdict:
+                    code: one_liner
+                    title: One-Hit Wonder
+                    line: Short, clean and catchy. No notes from the producer.
+                sections:
+                - name: main
+                  start_s: 0.0
+                  end_s: 9.6
+                  bar_start: 0
+                  bar_end: 4
+                lines:
+                - line: 1
+                  kind: code
+                  ast_role: code
+                  depth: 0
+                  cognitive: 0
+                  heat: 0.0
+                  error: false
+                timeline:
+                - time_s: 0.0
+                  duration_s: 1.2
+                  line: 1
+                  midi: 59
+                  kind: code
+                  ast_role: code
+                  detune_cents: 0
+                  heat: 0.0
+                  is_clash: false
+        '400':
+          $ref: '#/components/responses/InvalidCode'
+        '413':
+          $ref: '#/components/responses/CodeTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMedia'
+        '422':
+          $ref: '#/components/responses/InvalidParameters'
+        '429':
+          description: Обидва слоти аналізу зайняті. Запит можна повторити пізніше.
+          headers:
+            Retry-After:
+              required: true
+              schema:
+                type: integer
+              example: 1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: analysis_capacity_exceeded
+                  message: All analysis slots are busy. Try again shortly.
+        '499':
+          $ref: '#/components/responses/ClientDisconnected'
+        '503':
+          $ref: '#/components/responses/GrammarUnavailable'
+        '500':
+          description: Помилка обробки. Клієнт може повторити запит.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: analysis_failed
+              example:
+                error:
+                  code: analysis_failed
+                  message: Could not analyze the code.
+  /api/v1/midi:
+    post:
+      operationId: generateMidi
+      summary: Експортувати партитуру у MIDI
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/lang'
+      - $ref: '#/components/parameters/filename'
+      - $ref: '#/components/parameters/repeat'
+      - $ref: '#/components/parameters/browserId'
+      requestBody:
+        $ref: '#/components/requestBodies/CodeSource'
+      responses:
+        '200':
+          description: Готовий MIDI-файл із партіями та темпом, починається з MThd.
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                const: no-store
+              example: no-store
+          content:
+            audio/midi:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/InvalidCode'
+        '413':
+          $ref: '#/components/responses/CodeTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMedia'
+        '422':
+          $ref: '#/components/responses/InvalidParameters'
+        '429':
+          $ref: '#/components/responses/RenderCapacityExceeded'
+        '499':
+          $ref: '#/components/responses/ClientDisconnected'
+        '503':
+          $ref: '#/components/responses/GrammarUnavailable'
+        '500':
+          description: Помилка обробки. Клієнт може повторити запит.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: midi_failed
+              example:
+                error:
+                  code: midi_failed
+                  message: Could not generate MIDI.
+  /api/v1/status:
+    get:
+      operationId: getServerStatus
+      summary: Отримати стан слотів рендеру
+      security: []
+      responses:
+        '200':
+          description: Стан слотів рендеру в поточному процесі.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerStatus'
+              example:
+                active_generations: 0
+                render_capacity: 2
+                sample_rate: 44100
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                const: no-store
+              example: no-store
+  /api/v1/presence:
+    post:
+      operationId: heartbeatPresence
+      summary: Оновити присутність браузера й отримати лічильник Online
+      security: []
+      parameters:
+        - in: header
+          name: X-Beatcoden-Browser
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Орієнтовна кількість профілів браузера з активністю за останні 90 секунд у поточному процесі.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [online_visitors]
+                properties:
+                  online_visitors:
+                    type: integer
+                    minimum: 1
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                const: no-store
+        '422':
+          description: Відсутній або некоректний ідентифікатор браузера.
+  /healthz:
+    get:
+      operationId: healthz_healthz_get
+      summary: Перевірити доступність сервісу
+      security: []
+      responses:
+        '200':
+          description: Перевірити доступність сервісу
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example:
+                status: ok
+                version: 0.5.0
+components:
+  schemas:
+    SubmittedText:
+      type: string
+      minLength: 1
+      description: |
+        Не більше ніж 100 000 байтів UTF-8 і 2 000 рядків включно. Кожен LF закінчує рядок. Якщо непорожній текст не закінчується LF, останній рядок також враховується. Потрібен хоча б один символ поза Unicode White_Space. Звичайний текст, коментарі й неповний код підпадають під ті самі правила.
+    TrackWav:
+      type: string
+      format: binary
+      description: Готові байти WAV із ритмом і мелодією.
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+              pattern: ^[a-z][a-z0-9_]*$
+            message:
+              type: string
+              description: Пояснення для користувача без матеріалів запиту чи деталей винятку.
+    TrackAnalysis:
+      type: object
+      required:
+      - language
+      - parser
+      - genre
+      - kit
+      - bpm
+      - root
+      - scale
+      - bars
+      - duration_seconds
+      - repeat
+      - verdict
+      - stats
+      - quality
+      - sections
+      - lines
+      - timeline
+      properties:
+        language:
+          type: string
+        parser:
+          type: string
+        genre:
+          type: string
+        kit:
+          type: string
+        bpm:
+          type: integer
+        root:
+          type: string
+        scale:
+          type: string
+        bars:
+          type: integer
+        duration_seconds:
+          type: number
+        repeat:
+          type: boolean
+        verdict:
+          type: string
+        stats:
+          type: object
+          required:
+          - total_lines
+          - nonblank_lines
+          - functions
+          - loops
+          - branches
+          properties:
+            total_lines:
+              type: integer
+            nonblank_lines:
+              type: integer
+            functions:
+              type: integer
+            loops:
+              type: integer
+            branches:
+              type: integer
+        quality:
+          type: object
+          required:
+          - applicable
+          - score
+          - degradation
+          - cognitive_complexity
+          - syntax_errors
+          - penalties
+          - reasons
+          - verdict
+          properties:
+            applicable:
+              type: boolean
+              description: Чи використовується оцінка якості коду для цього міксу.
+            score:
+              type: integer
+            degradation:
+              type: integer
+            cognitive_complexity:
+              type: integer
+            syntax_errors:
+              type: integer
+            penalties:
+              type: object
+              required:
+              - nesting
+              - long_lines
+              - duplication
+              - syntax
+              - naming
+              - smells
+              properties:
+                nesting:
+                  type: number
+                long_lines:
+                  type: number
+                duplication:
+                  type: number
+                syntax:
+                  type: number
+                naming:
+                  type: number
+                smells:
+                  type: number
+            reasons:
+              type: array
+              items:
+                type: string
+            verdict:
+              type: object
+              description: >-
+                Жартівливий детермінований вердикт про код. Варіант у межах групи обирається
+                за sha256 вхідних даних, тож той самий код завжди отримує той самий вердикт.
+              required:
+              - code
+              - title
+              - line
+              properties:
+                code:
+                  type: string
+                  description: Стабільний машинний ключ групи вердикту.
+                  enum:
+                  - prose
+                  - syntax_chaos
+                  - spaghetti
+                  - deep_nesting
+                  - copy_paste
+                  - cryptic_names
+                  - code_smells
+                  - long_lines
+                  - one_liner
+                  - config_calm
+                  - clean
+                  - solid
+                title:
+                  type: string
+                  description: Назва з 2-4 слів.
+                line:
+                  type: string
+                  maxLength: 90
+                  description: Одне коротке дотепне речення.
+        sections:
+          type: array
+          items:
+            type: object
+            required:
+            - name
+            - start_s
+            - end_s
+            - bar_start
+            - bar_end
+            properties:
+              name:
+                type: string
+              start_s:
+                type: number
+              end_s:
+                type: number
+              bar_start:
+                type: integer
+                description: Перший такт секції, починаючи з нуля.
+              bar_end:
+                type: integer
+                description: Кінець секції, без включення такту з цим індексом.
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+            - line
+            - kind
+            - ast_role
+            - depth
+            - cognitive
+            - heat
+            - error
+            properties:
+              line:
+                type: integer
+                description: Номер рядка, починаючи з одиниці.
+              kind:
+                type: string
+              ast_role:
+                type: string
+              depth:
+                type: integer
+              cognitive:
+                type: integer
+              heat:
+                type: number
+              error:
+                type: boolean
+        timeline:
+          type: array
+          items:
+            type: object
+            required:
+            - time_s
+            - duration_s
+            - line
+            - midi
+            - kind
+            - ast_role
+            - detune_cents
+            - heat
+            - is_clash
+            properties:
+              time_s:
+                type: number
+              duration_s:
+                type: number
+              line:
+                type: integer
+                description: Номер рядка, починаючи з одиниці.
+              midi:
+                type: integer
+              kind:
+                type: string
+              ast_role:
+                type: string
+              detune_cents:
+                type: integer
+              heat:
+                type: number
+              is_clash:
+                type: boolean
+    ServerStatus:
+      type: object
+      required:
+      - active_generations
+      - render_capacity
+      - sample_rate
+      properties:
+        active_generations:
+          type: integer
+          description: Поточні генерації WAV і MIDI в цьому процесі.
+        render_capacity:
+          type: integer
+          description: Максимальна кількість одночасних генерацій у цьому процесі.
+        sample_rate:
+          type: integer
+    Health:
+      type: object
+      required:
+      - status
+      - version
+      properties:
+        status:
+          type: string
+        version:
+          type: string
+  parameters:
+    browserId:
+      name: X-Beatcoden-Browser
+      in: header
+      required: false
+      description: Профіль браузера може виконувати лише один рендер WAV або MIDI одночасно.
+      schema:
+        type: string
+        format: uuid
+    lang:
+      name: lang
+      in: query
+      description: Мова коду. Пропустіть параметр або передайте auto для автовизначення.
+      schema:
+        type: string
+    filename:
+      name: X-Source-Filename
+      in: header
+      description: Підказка для визначення мови за іменем або розширенням файла. Використовуйте percent-encoding UTF-8.
+      schema:
+        type: string
+    repeat:
+      name: repeat
+      in: query
+      description: Увімкнути повтор мелодійних фраз. За замовчуванням мелодія виконує один прохід.
+      schema:
+        type: boolean
+        default: false
+  requestBodies:
+    CodeSource:
+      required: true
+      description: |
+        Надсилайте text/plain у UTF-8. Якщо параметр charset заданий, він має позначати UTF-8. Вебформа передає переноси як LF. Сервер використовує точні отримані байти.
+      content:
+        text/plain:
+          schema:
+            $ref: '#/components/schemas/SubmittedText'
+          examples:
+            starterCode:
+              summary: Початковий зразок у вебформі
+              value: |-
+                ROOTS = (45, 45, 41, 43)
+                MOTIF = (0, 7, 12, 3, 10, 7, 5, 3)
+
+                def night_drive(bars=8):
+                    score = []
+                    for bar in range(bars):
+                        root = ROOTS[bar % len(ROOTS)]
+                        for step in range(16):
+                            if step % 4 == 0:
+                                score.append((bar, step, "kick", 36))
+                            elif step % 4 == 2:
+                                score.append((bar, step, "hat", 42))
+
+                            if step % 2:
+                                index = (step // 2 + bar) % len(MOTIF)
+                                pitch = root + MOTIF[index]
+                                if bar % 4 == 3 and step >= 11:
+                                    pitch += 12
+                                score.append((bar, step, "lead", pitch))
+                    return score
+
+                pattern = night_drive()
+                for bar, step, voice, pitch in pattern:
+                    if voice == "lead":
+                        print(f"{bar}:{step} {pitch}")
+  responses:
+    InvalidCode:
+      description: Тіло в межах лімітів порожнє, пробільне або має некоректний UTF-8.
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                error:
+                  properties:
+                    code:
+                      enum:
+                      - empty_input
+                      - invalid_utf8
+          examples:
+            empty_input:
+              value:
+                error:
+                  code: empty_input
+                  message: Enter some code or text to generate a track.
+            invalid_utf8:
+              value:
+                error:
+                  code: invalid_utf8
+                  message: Send text encoded as UTF-8.
+    CodeTooLarge:
+      description: Перевищено байтову або рядкову межу. Код і повідомлення вказують усі перевищені межі.
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                error:
+                  properties:
+                    code:
+                      enum:
+                      - input_too_many_bytes
+                      - input_too_many_lines
+                      - input_too_many_bytes_and_lines
+          examples:
+            input_too_many_bytes:
+              value:
+                error:
+                  code: input_too_many_bytes
+                  message: Use no more than 100,000 UTF-8 bytes.
+            input_too_many_lines:
+              value:
+                error:
+                  code: input_too_many_lines
+                  message: Use no more than 2,000 lines.
+            input_too_many_bytes_and_lines:
+              value:
+                error:
+                  code: input_too_many_bytes_and_lines
+                  message: Use no more than 100,000 UTF-8 bytes and 2,000 lines.
+    UnsupportedMedia:
+      description: Відсутній чи непідтримуваний Content-Type або charset, відмінний від UTF-8.
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                error:
+                  properties:
+                    code:
+                      enum:
+                      - unsupported_media_type
+          examples:
+            unsupported_media_type:
+              value:
+                error:
+                  code: unsupported_media_type
+                  message: Send UTF-8 text with Content-Type text/plain.
+    InvalidParameters:
+      description: Некоректне значення параметра запиту.
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                error:
+                  properties:
+                    code:
+                      const: invalid_request
+          example:
+            error:
+              code: invalid_request
+              message: The request is not valid.
+    ClientDisconnected:
+      description: Клієнт розірвав з’єднання. Тіло відповіді відсутнє.
+    RenderCapacityExceeded:
+      description: Усі слоти зайняті або цей профіль браузера вже виконує рендер WAV чи MIDI.
+      headers:
+        Retry-After:
+          required: true
+          schema:
+            type: integer
+          example: 1
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            capacity:
+              value:
+                error:
+                  code: render_capacity_exceeded
+                  message: All render slots are busy. Try again shortly.
+            browser:
+              value:
+                error:
+                  code: browser_render_in_progress
+                  message: A track is already generating in this browser. Try again when it finishes.
+    GrammarUnavailable:
+      description: Граматика вибраної мови відсутня в локальному кеші.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: grammar_unavailable
+              message: The language grammar is unavailable. Run codemusic --warmup-grammars during setup.

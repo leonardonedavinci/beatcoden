@@ -1,0 +1,11 @@
+def schedule(banks):
+    steps = []
+    for bank in banks:
+        for index, value in enumerate(bank):
+            if index % 4 == 0:
+                steps.append((index, value + 12))
+            elif value > 0:
+                steps.append((index, value))
+    return steps
+
+pattern = schedule([[45, 0, 52, 48], [41, 0, 48, 44]])

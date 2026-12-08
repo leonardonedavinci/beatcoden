@@ -1,0 +1,10 @@
+engine=local
+mode=night
+tempo=124
+steps=16
+root=45
+kick=1,0,0,0
+hats=0,0,1,0
+lead=0,7,12,10
+delay=0.25
+gain=0.72
