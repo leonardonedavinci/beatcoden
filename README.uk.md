@@ -123,7 +123,7 @@ uv run --locked --no-sync ruff check .
 
 Хочеш долучитися до beatcoden? Відкрий [заявку на співпрацю](https://github.com/leonardonedavinci/beatcoden/issues/new?template=collaboration_request.yml). Pull request'и можуть відкривати лише запрошені колаборатори.
 
-Подобається beatcoden? [Купи йому біт на Ko-fi](https://ko-fi.com/beatcoden) 🎛️ Це оплачує сервери.
+Подобається beatcoden? [Купи йому синт на Ko-fi](https://ko-fi.com/beatcoden) 🎹 Це оплачує сервери.
 
 ## Ліцензія
 

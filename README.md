@@ -123,7 +123,7 @@ Bug reports and ideas are welcome in [Issues](https://github.com/leonardonedavin
 
 Want to work on beatcoden? Open a [collaboration request](https://github.com/leonardonedavinci/beatcoden/issues/new?template=collaboration_request.yml). Only invited collaborators can open pull requests.
 
-Enjoying beatcoden? [Buy it a beat on Ko-fi](https://ko-fi.com/beatcoden) 🎛️ It pays for the servers.
+Enjoying beatcoden? [Buy it a synth on Ko-fi](https://ko-fi.com/beatcoden) 🎹 It pays for the servers.
 
 ## License
 
