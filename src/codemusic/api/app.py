@@ -20,7 +20,8 @@ def create_app() -> FastAPI:
     app.state.presence = Presence()
     register_error_handlers(app)
 
-    @app.get("/healthz")
+    # HEAD too: uptime monitors (UptimeRobot) check with HEAD by default.
+    @app.api_route("/healthz", methods=["GET", "HEAD"])
     async def healthz() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
 

@@ -330,6 +330,13 @@ paths:
               example:
                 status: ok
                 version: 0.5.0
+    head:
+      operationId: healthz_healthz_head
+      summary: Перевірити доступність сервісу без тіла відповіді (для моніторингу)
+      security: []
+      responses:
+        '200':
+          description: Сервіс доступний
 components:
   schemas:
     SubmittedText:

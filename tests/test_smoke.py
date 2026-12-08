@@ -25,6 +25,15 @@ def test_app_boots_and_reports_health():
     assert response.json() == {"status": "ok", "version": __version__}
 
 
+def test_health_answers_head_for_uptime_monitors():
+    client = TestClient(create_app())
+
+    response = client.head("/healthz")
+
+    assert response.status_code == 200
+    assert response.content == b""
+
+
 def test_root_serves_the_page():
     client = TestClient(create_app())
 
