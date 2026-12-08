@@ -26,7 +26,7 @@ updated_at: "2026-12-08"
 | 5 | Оцінка якості коду впливає на звучання. Студія показує причини оцінки й карту рядків | idea-brief.md — 2. Problem | M | shipped |
 | 6 | Командний рядок локально записує WAV та, за запитом, MIDI | idea-brief.md — 1. Raw idea | XS | shipped |
 | 7 | Реалістичні інструменти → див. [Not yet specified](#not-yet-specified) | idea-brief.md — 8. Open questions | fog | idea |
-| 8 | Публічний сайт (`public-deploy`). Сайт працює на https://beatcoden.com за Cloudflare, порти відкриті лише для Cloudflare. Лишилися rate limiting і зовнішня перевірка доступності | idea-brief.md — 3. Users | S | building |
+| 8 | Публічний сайт (`public-deploy`). Сайт працює на https://beatcoden.com за Cloudflare, з rate limiting і зовнішнім моніторингом | idea-brief.md — 3. Users | S | shipped |
 
 ## Not yet specified
 
@@ -78,10 +78,9 @@ Python 3.12 і FastAPI обслуговують студію без бази д�
 - Порти 80/443 відкрито лише для діапазонів Cloudflare: `deploy/ufw-cloudflare.sh` щотижня звіряє правила UFW з опублікованими списками. Напряму за IP сервер на HTTP(S) не відповідає, колишню тимчасову адресу прибрано з Caddy.
 - Логотип beatcoden у шапці та в превʼю посилань. Посилання на донати ведуть на Ko-fi, якщо задано `CODEMUSIC_DONATE_URL`.
 
-Лишилося:
-
-1. Застосувати Cloudflare rate limiting до маршрутів генерації. Зберегти наявні ліміти вводу в 100 000 байтів UTF-8 і 2 000 рядків. Перевірити генерацію найдовшого треку через домен. На дату плану таблиця Cloudflare вказує 125 с для Proxy Read Timeout, а рендер займає близько 3 с. [Ліміти з’єднань Cloudflare](https://developers.cloudflare.com/fundamentals/reference/connection-limits/)
-2. Підключити зовнішню перевірку доступності публічного `/healthz`.
+- Cloudflare rate limiting: не більше 8 POST-запитів до `/api/v1/tracks`, `/api/v1/midi` і `/api/v1/analyze` за 10 с з однієї IP, далі блок на 10 с. Перевірено: дев'ятий запит отримує 429, за 10 с доступ відновлюється.
+- Зовнішній моніторинг: UptimeRobot кожні 5 хвилин перевіряє `https://beatcoden.com/healthz` і надсилає листи, якщо сайт недоступний.
+- Розширення VS Code `leonardonedavinci.beatcoden` опубліковано у Visual Studio Marketplace; воно генерує треки через цей самий API.
 
 **Критерій готовності.** На власному домені користувач відкриває студію, генерує трек і завантажує WAV.
 
