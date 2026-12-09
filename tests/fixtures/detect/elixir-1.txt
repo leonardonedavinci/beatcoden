@@ -1,0 +1,21 @@
+defmodule Inventory do
+  @moduledoc "Keeps stock counts in a map."
+
+  def new, do: %{}
+
+  def add(stock, item, qty) when qty > 0 do
+    Map.update(stock, item, qty, &(&1 + qty))
+  end
+
+  def take(stock, item, qty) do
+    case Map.get(stock, item, 0) do
+      have when have >= qty -> {:ok, Map.put(stock, item, have - qty)}
+      _ -> {:error, :not_enough}
+    end
+  end
+end
+
+Inventory.new()
+|> Inventory.add("apples", 5)
+|> Inventory.take("apples", 2)
+|> IO.inspect()

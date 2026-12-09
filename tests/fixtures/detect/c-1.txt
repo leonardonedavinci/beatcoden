@@ -1,0 +1,23 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    char name[32];
+    int score;
+} Player;
+
+static int by_score(const void *a, const void *b) {
+    const Player *pa = a, *pb = b;
+    return pb->score - pa->score;
+}
+
+int main(void) {
+    Player players[] = {{"ana", 12}, {"bo", 30}, {"cy", 21}};
+    size_t count = sizeof players / sizeof players[0];
+    qsort(players, count, sizeof(Player), by_score);
+    for (size_t i = 0; i < count; i++) {
+        printf("%zu. %s %d\n", i + 1, players[i].name, players[i].score);
+    }
+    return EXIT_SUCCESS;
+}

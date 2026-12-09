@@ -1,0 +1,20 @@
+@Injectable({ providedIn: "root" })
+export class OrdersService {
+  private readonly cache = new Map<string, Order[]>();
+
+  constructor(private readonly http: HttpClient) {}
+
+  async load(customerId: string): Promise<Order[]> {
+    const cached = this.cache.get(customerId);
+    if (cached) return cached;
+    const orders = await firstValueFrom(
+      this.http.get<Order[]>(`/api/customers/${customerId}/orders`)
+    );
+    this.cache.set(customerId, orders.filter((o) => !o.cancelled));
+    return orders;
+  }
+
+  total(orders: readonly Order[]): number {
+    return orders.reduce((sum, o) => sum + o.amount, 0);
+  }
+}

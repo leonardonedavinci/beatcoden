@@ -1,0 +1,7 @@
+<form action="/subscribe" method="post" class="signup">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required>
+  <button type="submit">Subscribe</button>
+  <p class="hint">We send one letter a month.</p>
+</form>
+<script src="/js/signup.js" defer></script>

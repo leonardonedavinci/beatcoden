@@ -1,0 +1,22 @@
+func worker(id int, jobs <-chan int, results chan<- int) {
+	for job := range jobs {
+		results <- job * job
+	}
+}
+
+func runPool(n int, inputs []int) []int {
+	jobs := make(chan int, len(inputs))
+	results := make(chan int, len(inputs))
+	for w := 1; w <= n; w++ {
+		go worker(w, jobs, results)
+	}
+	for _, v := range inputs {
+		jobs <- v
+	}
+	close(jobs)
+	out := make([]int, 0, len(inputs))
+	for range inputs {
+		out = append(out, <-results)
+	}
+	return out
+}

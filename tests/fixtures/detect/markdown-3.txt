@@ -1,0 +1,17 @@
+<p align="center"><img src="logo.png" width="120" alt="logo"></p>
+
+# tinyq
+
+A tiny job queue for Node.js.
+
+```js
+const queue = createQueue({ concurrency: 2 });
+queue.add(async () => fetch("https://example.com"));
+```
+
+## Options
+
+| name | default | description |
+| --- | --- | --- |
+| `concurrency` | `1` | jobs running at once |
+| `timeout` | `0` | ms before a job fails |

@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+final class UserController
+{
+    public function __construct(private UserRepository $users) {}
+
+    public function show(int $id): array
+    {
+        $user = $this->users->find($id);
+        if ($user === null) {
+            throw new NotFoundException("User {$id} not found");
+        }
+        return ['id' => $user->id, 'name' => $user->name];
+    }
+}

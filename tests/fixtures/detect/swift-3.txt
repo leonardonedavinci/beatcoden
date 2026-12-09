@@ -1,0 +1,21 @@
+protocol Shape {
+    var area: Double { get }
+}
+
+struct Circle: Shape {
+    let radius: Double
+    var area: Double { .pi * radius * radius }
+}
+
+struct Square: Shape {
+    let side: Double
+    var area: Double { side * side }
+}
+
+let shapes: [Shape] = [Circle(radius: 2), Square(side: 3)]
+let total = shapes.map(\.area).reduce(0, +)
+print("Total area: \(total)")
+
+if let biggest = shapes.max(by: { $0.area < $1.area }) {
+    print("Biggest: \(biggest.area)")
+}

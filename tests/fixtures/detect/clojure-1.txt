@@ -1,0 +1,16 @@
+(ns shop.cart
+  (:require [clojure.string :as str]))
+
+(defn line-total [{:keys [price qty]}]
+  (* price qty))
+
+(defn cart-total [items]
+  (reduce + (map line-total items)))
+
+(defn describe [items]
+  (str/join ", " (map :name items)))
+
+(def cart [{:name "tea" :price 3.5 :qty 2}
+           {:name "jam" :price 4.0 :qty 1}])
+
+(println (describe cart) "=>" (cart-total cart))

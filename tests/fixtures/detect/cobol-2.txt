@@ -1,0 +1,11 @@
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 10
+               MOVE WS-I TO WS-SQUARE
+               MULTIPLY WS-I BY WS-SQUARE
+               DISPLAY "SQUARE OF " WS-I " IS " WS-SQUARE
+           END-PERFORM
+           PERFORM CLEANUP-PARA
+           STOP RUN.
+       CLEANUP-PARA.
+           DISPLAY "DONE".

@@ -1,0 +1,22 @@
+@RestController
+@RequestMapping("/api/books")
+public class BookController {
+
+    private final BookService books;
+
+    public BookController(BookService books) {
+        this.books = books;
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Book> get(@PathVariable Long id) {
+        return books.find(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public Book create(@RequestBody Book book) {
+        return books.save(book);
+    }
+}

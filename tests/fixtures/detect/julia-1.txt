@@ -1,0 +1,20 @@
+struct Particle
+    position::Vector{Float64}
+    velocity::Vector{Float64}
+end
+
+function step!(p::Particle, dt::Float64)
+    p.position .+= p.velocity .* dt
+    return p
+end
+
+function simulate(n::Int, steps::Int)
+    particles = [Particle(rand(2), randn(2)) for _ in 1:n]
+    for _ in 1:steps
+        foreach(p -> step!(p, 0.01), particles)
+    end
+    return particles
+end
+
+ps = simulate(100, 50)
+println("mean x: ", sum(p.position[1] for p in ps) / length(ps))

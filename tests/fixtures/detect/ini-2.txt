@@ -1,0 +1,8 @@
+; application settings
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://example.com
+DB_HOST=127.0.0.1
+DB_PORT=3306
+CACHE_DRIVER=redis
+QUEUE_CONNECTION=redis

@@ -1,0 +1,20 @@
+usage() {
+  printf 'usage: %s start|stop|status\n' "$0"
+}
+
+case "${1:-}" in
+  start)
+    nohup ./server >/tmp/server.log 2>&1 &
+    printf '%s\n' "$!" > /tmp/server.pid
+    ;;
+  stop)
+    kill "$(cat /tmp/server.pid)" && rm -f /tmp/server.pid
+    ;;
+  status)
+    [[ -f /tmp/server.pid ]] && printf 'running\n' || printf 'stopped\n'
+    ;;
+  *)
+    usage
+    exit 1
+    ;;
+esac

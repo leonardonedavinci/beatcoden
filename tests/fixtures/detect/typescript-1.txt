@@ -1,0 +1,20 @@
+interface User {
+  id: number;
+  name: string;
+  email?: string;
+}
+
+type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+
+export async function fetchUser(id: number): Promise<Result<User>> {
+  const response = await fetch(`/api/users/${id}`);
+  if (!response.ok) {
+    return { ok: false, error: `HTTP ${response.status}` };
+  }
+  const user = (await response.json()) as User;
+  return { ok: true, value: user };
+}
+
+export function displayName(user: User): string {
+  return user.email ? `${user.name} <${user.email}>` : user.name;
+}

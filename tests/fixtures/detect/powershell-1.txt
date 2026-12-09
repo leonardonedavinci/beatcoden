@@ -1,0 +1,15 @@
+param(
+    [string]$Path = ".",
+    [int]$Days = 30
+)
+
+$cutoff = (Get-Date).AddDays(-$Days)
+$old = Get-ChildItem -Path $Path -Recurse -File |
+    Where-Object { $_.LastWriteTime -lt $cutoff }
+
+foreach ($file in $old) {
+    Write-Host "Removing $($file.FullName)"
+    Remove-Item $file.FullName -WhatIf
+}
+
+"{0} files older than {1} days" -f $old.Count, $Days

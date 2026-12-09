@@ -1,0 +1,21 @@
+require "json"
+
+class Order
+  attr_reader :items, :customer
+
+  def initialize(customer, items = [])
+    @customer = customer
+    @items = items
+  end
+
+  def total
+    items.sum { |item| item[:price] * item[:qty] }
+  end
+
+  def to_json(*args)
+    { customer: customer, total: total }.to_json(*args)
+  end
+end
+
+order = Order.new("ana", [{ price: 2.5, qty: 4 }, { price: 10, qty: 1 }])
+puts order.to_json

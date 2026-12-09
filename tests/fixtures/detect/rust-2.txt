@@ -1,0 +1,22 @@
+use std::fs;
+use std::io;
+
+fn word_counts(path: &str) -> io::Result<Vec<(String, usize)>> {
+    let text = fs::read_to_string(path)?;
+    let mut counts: Vec<(String, usize)> = Vec::new();
+    for word in text.split_whitespace().map(|w| w.to_lowercase()) {
+        match counts.iter_mut().find(|(w, _)| *w == word) {
+            Some((_, n)) => *n += 1,
+            None => counts.push((word, 1)),
+        }
+    }
+    counts.sort_by(|a, b| b.1.cmp(&a.1));
+    Ok(counts)
+}
+
+fn main() {
+    match word_counts("notes.txt") {
+        Ok(counts) => counts.iter().take(5).for_each(|(w, n)| println!("{w}: {n}")),
+        Err(e) => eprintln!("error: {e}"),
+    }
+}

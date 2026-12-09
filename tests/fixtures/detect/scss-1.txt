@@ -1,0 +1,21 @@
+$accent: #ff7536;
+$radius: 6px;
+
+@mixin card($padding: 1rem) {
+  padding: $padding;
+  border-radius: $radius;
+}
+
+.card {
+  @include card(1.5rem);
+  background: white;
+
+  &__title {
+    color: $accent;
+    font-weight: 700;
+  }
+
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+}

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pricing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="pricing">
+    <h1>Plans</h1>
+    <ul>
+      <li>Free</li>
+      <li>Pro</li>
+    </ul>
+  </main>
+</body>
+</html>

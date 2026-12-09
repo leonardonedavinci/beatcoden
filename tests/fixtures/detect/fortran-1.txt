@@ -1,0 +1,16 @@
+program heat
+  implicit none
+  integer, parameter :: n = 50
+  real :: t(n), t_new(n)
+  integer :: i, step
+
+  t = 0.0
+  t(1) = 100.0
+  do step = 1, 200
+    do i = 2, n - 1
+      t_new(i) = t(i) + 0.25 * (t(i-1) - 2.0 * t(i) + t(i+1))
+    end do
+    t(2:n-1) = t_new(2:n-1)
+  end do
+  print *, 'middle temperature:', t(n / 2)
+end program heat

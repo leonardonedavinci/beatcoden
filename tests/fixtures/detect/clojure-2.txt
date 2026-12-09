@@ -1,0 +1,15 @@
+(defn fib-seq []
+  ((fn rfib [a b]
+     (lazy-seq (cons a (rfib b (+ a b)))))
+   0 1))
+
+(defn even-fibs [n]
+  (->> (fib-seq)
+       (filter even?)
+       (take n)
+       (into [])))
+
+(let [result (even-fibs 10)]
+  (doseq [x result]
+    (println x))
+  (println "count:" (count result)))

@@ -1,0 +1,30 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Synthwave
+{
+    public record Segment(string Name, int Bars, double Brightness);
+
+    public class NeonHighway
+    {
+        private readonly List<Segment> _segments = new();
+
+        public NeonHighway Add(string name, int bars, double brightness)
+        {
+            _segments.Add(new Segment(name, bars, Math.Clamp(brightness, 0.0, 1.0)));
+            return this;
+        }
+
+        public int TotalBars => _segments.Sum(segment => segment.Bars);
+
+        public IEnumerable<string> Drive(int bpm)
+        {
+            double secondsPerBar = 240.0 / bpm;
+            foreach (var segment in _segments)
+            {
+                yield return $"{segment.Name,-12} {secondsPerBar * segment.Bars:F1}s";
+            }
+        }
+    }
+}

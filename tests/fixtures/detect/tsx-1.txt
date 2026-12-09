@@ -1,0 +1,19 @@
+import { useState } from "react";
+
+type CounterProps = {
+  label: string;
+  initial?: number;
+};
+
+export function Counter({ label, initial = 0 }: CounterProps) {
+  const [count, setCount] = useState(initial);
+
+  return (
+    <div className="counter">
+      <span>{label}</span>
+      <button onClick={() => setCount((c) => c - 1)}>-</button>
+      <strong>{count}</strong>
+      <button onClick={() => setCount((c) => c + 1)}>+</button>
+    </div>
+  );
+}

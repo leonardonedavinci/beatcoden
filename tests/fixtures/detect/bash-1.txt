@@ -1,0 +1,15 @@
+set -euo pipefail
+
+backup_dir="/var/backups/$(date +%F)"
+mkdir -p "$backup_dir"
+
+for db in app analytics; do
+  echo "dumping $db"
+  if ! pg_dump "$db" | gzip > "$backup_dir/$db.sql.gz"; then
+    echo "failed: $db" >&2
+    exit 1
+  fi
+done
+
+find /var/backups -maxdepth 1 -type d -mtime +7 -exec rm -rf {} +
+echo "done: $(du -sh "$backup_dir" | cut -f1)"

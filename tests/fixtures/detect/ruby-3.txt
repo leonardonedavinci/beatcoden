@@ -1,0 +1,15 @@
+require "net/http"
+require "json"
+
+uri = URI("https://api.example.com/items")
+response = Net::HTTP.get_response(uri)
+items = JSON.parse(response.body, symbolize_names: true)
+
+items.each_with_index do |item, i|
+  next if item[:archived]
+  puts "#{i + 1}. #{item[:name]} (#{item[:tags].join(', ')})"
+end
+
+totals = items.group_by { |item| item[:category] }
+              .transform_values { |list| list.sum { |item| item[:price] } }
+totals.each { |category, sum| puts format("%-10s %8.2f", category, sum) }

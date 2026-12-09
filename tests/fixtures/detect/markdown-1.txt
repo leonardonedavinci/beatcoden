@@ -1,0 +1,16 @@
+# beat-tools
+
+Small helpers for working with audio files.
+
+## Install
+
+```bash
+pip install beat-tools
+```
+
+## Usage
+
+- `beat info track.wav` prints tempo and key
+- `beat trim track.wav --start 5` cuts the intro
+
+See the [docs](https://example.com/docs) for more.

@@ -1,0 +1,25 @@
+import { useEffect, useState } from "react";
+
+interface Post {
+  id: number;
+  title: string;
+}
+
+export default function PostList({ userId }: { userId: number }) {
+  const [posts, setPosts] = useState<Post[]>([]);
+
+  useEffect(() => {
+    fetch(`/api/users/${userId}/posts`)
+      .then((r) => r.json())
+      .then(setPosts);
+  }, [userId]);
+
+  if (posts.length === 0) return <p>No posts yet.</p>;
+  return (
+    <ul>
+      {posts.map((post) => (
+        <li key={post.id}>{post.title}</li>
+      ))}
+    </ul>
+  );
+}

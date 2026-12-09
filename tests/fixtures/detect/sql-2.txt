@@ -1,0 +1,14 @@
+CREATE TABLE tracks (
+    id          SERIAL PRIMARY KEY,
+    title       VARCHAR(200) NOT NULL,
+    bpm         INTEGER CHECK (bpm BETWEEN 40 AND 300),
+    created_at  TIMESTAMP DEFAULT now()
+);
+
+CREATE INDEX idx_tracks_bpm ON tracks (bpm);
+
+INSERT INTO tracks (title, bpm) VALUES
+    ('Neon', 124),
+    ('Rain', 92);
+
+UPDATE tracks SET bpm = 126 WHERE title = 'Neon';

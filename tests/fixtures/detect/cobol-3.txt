@@ -1,0 +1,13 @@
+       01 CUSTOMER-RECORD.
+          05 CUST-ID        PIC 9(6).
+          05 CUST-NAME      PIC X(30).
+          05 CUST-BALANCE   PIC S9(7)V99 COMP-3.
+       01 WS-EOF            PIC X VALUE "N".
+          88 END-OF-FILE    VALUE "Y".
+
+           MOVE ZEROS TO CUST-BALANCE
+           PERFORM UNTIL END-OF-FILE
+               READ CUSTOMER-FILE
+                   AT END SET END-OF-FILE TO TRUE
+               END-READ
+           END-PERFORM.

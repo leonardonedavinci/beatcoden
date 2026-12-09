@@ -1,0 +1,14 @@
+module stats
+  implicit none
+contains
+  function mean(x) result(m)
+    real, intent(in) :: x(:)
+    real :: m
+    m = sum(x) / size(x)
+  end function mean
+
+  subroutine report(x)
+    real, intent(in) :: x(:)
+    write(*, '(A, F8.3)') 'mean = ', mean(x)
+  end subroutine report
+end module stats

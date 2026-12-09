@@ -1,0 +1,18 @@
+function slugify(string $title): string
+{
+    $slug = strtolower(trim($title));
+    $slug = preg_replace('/[^a-z0-9]+/', '-', $slug);
+    return trim($slug, '-');
+}
+
+$posts = [
+    ['title' => 'Hello World', 'draft' => false],
+    ['title' => 'Coming Soon!', 'draft' => true],
+];
+
+foreach ($posts as $post) {
+    if ($post['draft']) {
+        continue;
+    }
+    echo slugify($post['title']) . PHP_EOL;
+}

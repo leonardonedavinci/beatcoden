@@ -1,0 +1,20 @@
+import csv
+from collections import Counter
+from pathlib import Path
+
+rows = []
+with Path("sales.csv").open(newline="") as handle:
+    for row in csv.DictReader(handle):
+        if row["region"] and float(row["amount"]) > 0:
+            rows.append(row)
+
+totals = Counter()
+for row in rows:
+    totals[row["region"]] += float(row["amount"])
+
+best = sorted(totals.items(), key=lambda item: item[1], reverse=True)[:3]
+for region, amount in best:
+    print(f"{region:<12} {amount:>10.2f}")
+
+missing = [row for row in rows if row.get("customer") is None]
+print(f"{len(missing)} rows without a customer")

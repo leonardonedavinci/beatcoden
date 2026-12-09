@@ -1,0 +1,6 @@
+Quick update on the migration.
+
+We finally managed to select the right vendor from the shortlist, so the contract can be signed this week.
+The plan is simple: first we import the old records, then we update the reports, and by the end of the month we switch off the legacy system.
+If something breaks, the fallback function is still there and we can return to the old setup within an hour.
+Let me know if you have questions or want to join the next call.

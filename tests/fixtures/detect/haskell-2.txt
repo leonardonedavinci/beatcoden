@@ -1,0 +1,17 @@
+fizzbuzz :: Int -> String
+fizzbuzz n
+  | n `mod` 15 == 0 = "FizzBuzz"
+  | n `mod` 3 == 0 = "Fizz"
+  | n `mod` 5 == 0 = "Buzz"
+  | otherwise = show n
+
+safeDiv :: Int -> Int -> Either String Int
+safeDiv _ 0 = Left "division by zero"
+safeDiv a b = Right (a `div` b)
+
+main :: IO ()
+main = do
+  mapM_ (putStrLn . fizzbuzz) [1 .. 15]
+  case safeDiv 10 2 of
+    Left err -> putStrLn err
+    Right value -> print value

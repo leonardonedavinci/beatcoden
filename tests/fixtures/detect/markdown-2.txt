@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.3.0 - 2024-05-01
+
+### Added
+- Batch mode for `beat trim`.
+- Support for FLAC files.
+
+### Fixed
+- Wrong duration for files with ID3 tags.
+
+## 0.2.1
+
+- Faster tempo detection.

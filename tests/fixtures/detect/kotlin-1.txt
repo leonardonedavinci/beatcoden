@@ -1,0 +1,17 @@
+data class Track(val title: String, val bpm: Int, val tags: List<String> = emptyList())
+
+class Playlist(private val tracks: MutableList<Track> = mutableListOf()) {
+    fun add(track: Track) = tracks.add(track)
+
+    fun fastest(): Track? = tracks.maxByOrNull { it.bpm }
+
+    fun byTag(tag: String): List<Track> =
+        tracks.filter { tag in it.tags }.sortedBy { it.title }
+}
+
+fun main() {
+    val playlist = Playlist()
+    playlist.add(Track("Neon", 124, listOf("synth")))
+    playlist.add(Track("Rain", 92))
+    println(playlist.fastest()?.title ?: "empty")
+}

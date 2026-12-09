@@ -1,0 +1,20 @@
+import kotlinx.coroutines.*
+
+sealed class Result<out T> {
+    data class Success<T>(val value: T) : Result<T>()
+    data class Failure(val error: Throwable) : Result<Nothing>()
+}
+
+suspend fun loadUser(id: Int): Result<String> = withContext(Dispatchers.IO) {
+    try {
+        delay(100)
+        Result.Success("user-$id")
+    } catch (e: Exception) {
+        Result.Failure(e)
+    }
+}
+
+fun describe(result: Result<String>): String = when (result) {
+    is Result.Success -> "loaded ${result.value}"
+    is Result.Failure -> "failed: ${result.error.message}"
+}

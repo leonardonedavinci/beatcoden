@@ -1,0 +1,22 @@
+variable "instance_count" {
+  type    = number
+  default = 2
+}
+
+locals {
+  name_prefix = "web-${terraform.workspace}"
+}
+
+resource "aws_instance" "web" {
+  count         = var.instance_count
+  ami           = data.aws_ami.ubuntu.id
+  instance_type = "t3.micro"
+
+  tags = {
+    Name = "${local.name_prefix}-${count.index}"
+  }
+}
+
+output "ips" {
+  value = aws_instance.web[*].public_ip
+}

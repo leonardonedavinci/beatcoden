@@ -1,0 +1,20 @@
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+abstract contract Ownable {
+    address internal owner;
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "Ownable: caller is not the owner");
+        _;
+    }
+}
+
+contract Vault is Ownable {
+    function sweep(IERC20 token, address to) external onlyOwner {
+        uint256 amount = token.balanceOf(address(this));
+        require(token.transfer(to, amount), "transfer failed");
+    }
+}

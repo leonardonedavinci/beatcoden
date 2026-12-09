@@ -1,0 +1,15 @@
+use strict;
+use warnings;
+
+my %counts;
+open(my $fh, '<', 'access.log') or die "Cannot open: $!";
+while (my $line = <$fh>) {
+    chomp $line;
+    next unless $line =~ /"GET (\S+) HTTP/;
+    $counts{$1}++;
+}
+close($fh);
+
+for my $path (sort { $counts{$b} <=> $counts{$a} } keys %counts) {
+    printf "%5d %s\n", $counts{$path}, $path;
+}

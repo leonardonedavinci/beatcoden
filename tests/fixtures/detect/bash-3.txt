@@ -1,0 +1,15 @@
+deploy() {
+  local env="$1"
+  local tag="${2:-latest}"
+  if [[ -z "$env" ]]; then
+    printf 'usage: deploy <env> [tag]\n' >&2
+    return 1
+  fi
+  docker build -t "app:$tag" .
+  docker push "registry.example.com/app:$tag"
+  ssh "deploy@$env.example.com" "docker pull registry.example.com/app:$tag"
+}
+
+for env in staging production; do
+  deploy "$env" "$(git rev-parse --short HEAD)"
+done

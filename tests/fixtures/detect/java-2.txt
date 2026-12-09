@@ -1,0 +1,26 @@
+package com.example.shapes;
+
+import java.util.ArrayList;
+
+record Point(int x, int y) {}
+
+sealed interface Shape permits Circle, Square {}
+record Circle(Point center, double radius) implements Shape {}
+record Square(Point corner, double side) implements Shape {}
+
+final class Areas {
+    static double area(Shape shape) {
+        return switch (shape) {
+            case Circle c -> Math.PI * c.radius() * c.radius();
+            case Square s -> s.side() * s.side();
+        };
+    }
+
+    static double total(ArrayList<Shape> shapes) {
+        double sum = 0;
+        for (Shape shape : shapes) {
+            sum += area(shape);
+        }
+        return sum;
+    }
+}

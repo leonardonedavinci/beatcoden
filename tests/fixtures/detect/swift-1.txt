@@ -1,0 +1,22 @@
+import Foundation
+
+struct Weather: Codable {
+    let city: String
+    let temperature: Double
+}
+
+enum WeatherError: Error {
+    case badURL
+    case decoding
+}
+
+func fetchWeather(for city: String) async throws -> Weather {
+    guard let url = URL(string: "https://api.example.com/weather?city=\(city)") else {
+        throw WeatherError.badURL
+    }
+    let (data, _) = try await URLSession.shared.data(from: url)
+    guard let weather = try? JSONDecoder().decode(Weather.self, from: data) else {
+        throw WeatherError.decoding
+    }
+    return weather
+}

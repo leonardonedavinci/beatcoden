@@ -1,0 +1,16 @@
+using Statistics
+
+function describe(data::Vector{<:Real})
+    if isempty(data)
+        return nothing
+    end
+    return (mean = mean(data), median = median(data), std = std(data))
+end
+
+samples = Float64[3.2, 4.8, 5.1, 2.9, 6.0]
+stats = describe(samples)
+println("mean = $(round(stats.mean, digits=2))")
+
+for (i, x) in enumerate(samples)
+    x > stats.mean && println("sample $i is above the mean")
+end

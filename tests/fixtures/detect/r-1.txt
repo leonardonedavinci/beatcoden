@@ -1,0 +1,16 @@
+library(dplyr)
+library(ggplot2)
+
+sales <- read.csv("sales.csv")
+
+summary_by_region <- sales %>%
+  filter(amount > 0) %>%
+  group_by(region) %>%
+  summarise(total = sum(amount), orders = n()) %>%
+  arrange(desc(total))
+
+print(summary_by_region)
+
+ggplot(summary_by_region, aes(x = region, y = total)) +
+  geom_col(fill = "steelblue") +
+  labs(title = "Sales by region")

@@ -1,0 +1,22 @@
+template <typename T>
+class Registry {
+public:
+    void add(const std::string& key, std::unique_ptr<T> item) {
+        items_[key] = std::move(item);
+    }
+
+    T* find(const std::string& key) const {
+        auto it = items_.find(key);
+        return it == items_.end() ? nullptr : it->second.get();
+    }
+
+    template <typename F>
+    void for_each(F&& fn) const {
+        for (const auto& [key, item] : items_) {
+            fn(key, *item);
+        }
+    }
+
+private:
+    std::unordered_map<std::string, std::unique_ptr<T>> items_;
+};

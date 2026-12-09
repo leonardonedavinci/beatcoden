@@ -1,0 +1,20 @@
+import 'dart:math';
+
+class Dice {
+  Dice(this.sides);
+
+  final int sides;
+  final Random _random = Random();
+
+  int roll() => _random.nextInt(sides) + 1;
+}
+
+Future<void> main() async {
+  final dice = Dice(6);
+  final rolls = <int>[];
+  for (var i = 0; i < 10; i++) {
+    rolls.add(dice.roll());
+  }
+  final total = rolls.reduce((a, b) => a + b);
+  print('Rolled $rolls, total $total');
+}

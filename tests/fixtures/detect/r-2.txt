@@ -1,0 +1,17 @@
+normalize <- function(x) {
+  rng <- range(x, na.rm = TRUE)
+  (x - rng[1]) / (rng[2] - rng[1])
+}
+
+scores <- c(12, 18, 25, NA, 30)
+clean <- scores[!is.na(scores)]
+cat("mean:", mean(clean), "\n")
+
+for (i in seq_along(clean)) {
+  if (clean[i] > 20) {
+    message(sprintf("score %d is high", i))
+  }
+}
+
+df <- data.frame(id = seq_along(clean), score = normalize(clean))
+print(head(df))

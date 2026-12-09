@@ -1,0 +1,13 @@
+{
+  "name": "beat-site",
+  "version": "1.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "react": "^18.3.1"
+  }
+}

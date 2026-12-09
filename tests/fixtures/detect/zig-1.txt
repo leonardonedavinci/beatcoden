@@ -1,0 +1,20 @@
+const std = @import("std");
+
+const Point = struct {
+    x: i32,
+    y: i32,
+
+    pub fn add(self: Point, other: Point) Point {
+        return .{ .x = self.x + other.x, .y = self.y + other.y };
+    }
+};
+
+pub fn main() !void {
+    const stdout = std.io.getStdOut().writer();
+    var total = Point{ .x = 0, .y = 0 };
+    const moves = [_]Point{ .{ .x = 1, .y = 2 }, .{ .x = -3, .y = 4 } };
+    for (moves) |move| {
+        total = total.add(move);
+    }
+    try stdout.print("({d}, {d})\n", .{ total.x, total.y });
+}

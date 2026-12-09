@@ -1,0 +1,13 @@
+fn reverse(allocator: std.mem.Allocator, input: []const u8) ![]u8 {
+    const out = try allocator.alloc(u8, input.len);
+    for (input, 0..) |c, i| {
+        out[input.len - 1 - i] = c;
+    }
+    return out;
+}
+
+test "reverse a word" {
+    const result = try reverse(std.testing.allocator, "zig");
+    defer std.testing.allocator.free(result);
+    try std.testing.expectEqualStrings("giz", result);
+}

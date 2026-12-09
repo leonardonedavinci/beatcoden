@@ -1,0 +1,15 @@
+; int sum_array(int *arr, int n)
+sum_array:
+    push rbp
+    mov rbp, rsp
+    xor eax, eax
+    xor ecx, ecx
+.loop:
+    cmp ecx, esi
+    jge .done
+    add eax, [rdi + rcx*4]
+    inc ecx
+    jmp .loop
+.done:
+    pop rbp
+    ret

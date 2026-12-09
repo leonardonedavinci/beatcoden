@@ -422,7 +422,7 @@ def detect_language(
     if not stripped:
         return "text"
 
-    if stripped.startswith(("<!doctype html", "<html", "<div", "<section", "<svg")):
+    if stripped[:16].lower().startswith(("<!doctype html", "<html", "<div", "<section", "<svg")):
         return "html"
     if stripped.startswith("<?php"):
         return "php"
@@ -430,9 +430,11 @@ def detect_language(
         ("#!/bin/bash", "#!/bin/sh", "#!/usr/bin/env bash", "#!/usr/bin/env zsh")
     ):
         return "bash"
-    if re.search(r"^\s*FROM\s+[\w./:-]+\s*$", text, re.M) and re.search(
-        r"^\s*(RUN|COPY|CMD|ENTRYPOINT|WORKDIR)\s+", text, re.M
-    ):
+    if re.search(
+        r"^\s*FROM\s+(?:--platform=\S+\s+)?[\w./:@${}-]+(?:\s+(?:AS|as)\s+[\w.-]+)?\s*$",
+        text,
+        re.M,
+    ) and re.search(r"^\s*(RUN|COPY|CMD|ENTRYPOINT|WORKDIR|EXPOSE)\s+", text, re.M):
         return "dockerfile"
     closing_bracket = {"{": "}", "[": "]"}.get(stripped[0])
     if closing_bracket and source.rstrip().endswith(closing_bracket):
@@ -447,6 +449,12 @@ def detect_language(
         lang: 0 for lang in SUPPORTED_LANGUAGES if lang not in ("auto", "text")
     }
 
+    # Markdown with fenced code: score the document around the fences, not the code inside.
+    md_heading = re.search(r"^#{1,6}\s+\S", text, re.M)
+    if md_heading and len(re.findall(r"^[ \t]*```", text, re.M)) >= 2:
+        scores["markdown"] += 8
+        text = re.sub(r"^[ \t]*```[^\n]*\n.*?^[ \t]*```[^\n]*$", "", text, flags=re.M | re.S)
+
     # Assembly
     if re.search(
         r"^\s*(section\s+\.(text|data)|global\s+_start|mov\s+[er]?[a-d]x\b)",
@@ -456,25 +464,60 @@ def detect_language(
         scores["asm"] += 8
     if re.search(r"\b(syscall|int\s+0x80|xor\s+[er]?ax,\s*[er]?ax|push\s+rbp)\b", text, re.I):
         scores["asm"] += 6
+    asm_lines = re.findall(
+        r"^\s*(?:mov|push|pop|add|sub|cmp|jmp|j[a-z]{1,3}|inc|dec|ret|call|xor|lea|syscall)\b",
+        text,
+        re.M | re.I,
+    )
+    if len(asm_lines) >= 4:
+        scores["asm"] += 6
 
     # Solidity
-    if re.search(r"\bpragma\s+solidity\b|\bcontract\s+\w+\s*\{|\bmapping\s*\(", text):
+    if re.search(r"\bpragma\s+solidity\b", text):
+        scores["solidity"] += 10
+    if re.search(r"\bcontract\s+\w+(?:\s+is\s+[\w\s,]+?)?\s*\{|\bmapping\s*\(", text):
         scores["solidity"] += 8
+    if re.search(
+        r"\bmsg\.(?:sender|value)\b|\bemit\s+[A-Z]\w*\("
+        r"|\bfunction\s+\w+\([^)]*\)\s+(?:external|public|internal|private)\b",
+        text,
+    ):
+        scores["solidity"] += 6
 
     # Rust / Zig
-    if re.search(r"\b(fn\s+\w+|let\s+mut\b|impl\b|pub\s+fn|println!|match\s+\w+\s*\{)", text):
+    if re.search(
+        r"\b(fn\s+\w+\s*[(<]|let\s+mut\b|impl\b|pub\s+fn|println!|match\s+\w+\s*\{)", text
+    ):
         scores["rust"] += 6
     if ("->" in text and "::" in text) or re.search(
         r"^\s*impl\s+\w+[^\n{]*\{|\blet\s+mut\b|\bprintln!\(", text, re.M
     ):
         scores["rust"] += 3
+    if re.search(
+        r"&mut\s|&self\b|\.unwrap\(\)|#\[derive\(|\bVec<|\bimpl\b[^\n{]*\bfor\b|\bOk\(\(\)\)", text
+    ):
+        scores["rust"] += 5
     if re.search(r'@import\("|\bfn\s+\w+\([^()\n]*\)\s*!?[\w\[\]]+\s*\{', text):
         scores["zig"] += 8
+    if re.search(
+        r"\bstd\.(?:debug|mem|testing|io|heap|fmt)\.|\.\{\s*\.\w+\s*=|=\s*(?:struct|enum|union)\s*\{"
+        r"|^\s*test\s+\"",
+        text,
+        re.M,
+    ):
+        scores["zig"] += 6
 
     # Go
-    if re.search(r"^\s*package\s+\w+", text, re.M):
+    # Go package names have no dots or semicolons, unlike Java, Kotlin and Scala packages.
+    if re.search(r"^\s*package\s+[a-z_]\w*\s*$", text, re.M):
         scores["go"] += 5
     if re.search(r"\bfunc\s+(\([^)]+\)\s*)?\w+\s*\(|:=|\bfmt\.", text):
+        scores["go"] += 5
+    if re.search(
+        r"\bchan\b|^\s*go\s+\w+\(|\bdefer\s+\w|\berr\s*!=\s*nil\b|\bmake\(\s*(?:\[\]|map\[|chan\b)",
+        text,
+        re.M,
+    ):
         scores["go"] += 5
 
     # Python
@@ -502,12 +545,34 @@ def detect_language(
         scores["typescript"] += 6
     if re.search(r":\s*(string|number|boolean|unknown|void|Record<|Array<)\b", text):
         scores["typescript"] += 4
-    if re.search(r"\b(const|let|var)\s+\w+\s*=", text):
+    if re.search(
+        r"\bconstructor\s*\(\s*(?:private|public|protected|readonly)\s|\)\s*:\s*Promise<"
+        r"|\b(?:private|public|protected)\s+readonly\s+\w+\s*[:=]",
+        text,
+    ):
+        scores["typescript"] += 5
+    # A function declared with its return type first (`void main() {`, `List<int> f(...) {`)
+    # never occurs in JavaScript or TypeScript, so `var` and `=>` there belong to Dart,
+    # C#, Java or C and must not count for JavaScript.
+    typed_declaration = re.search(
+        r"^\s*(?:(?:public|private|protected|internal|static|final|override|async)\s+)*"
+        r"(?:void|int|bool|double|float|char|long|String|string|[A-Z]\w*<[^>\n]*>)"
+        r"\s+\w+\s*\([^)\n]*\)\s*(?:async\s*)?\{",
+        text,
+        re.M,
+    )
+    if not typed_declaration and re.search(r"\b(const|let|var)\s+\w+\s*=", text):
         scores["javascript"] += 3
         scores["typescript"] += 2
-    if re.search(r"=>|console\.log|document\.|export\s+(default|const|function)", text):
+    # Only an arrow after a parameter list or a name counts: PHP and Perl use `=>` in arrays.
+    if not typed_declaration and re.search(
+        r"(?:\)|\b[A-Za-z_$][\w$]*)\s*=>|console\.log|document\.|export\s+(default|const|function)",
+        text,
+    ):
         scores["javascript"] += 4
         scores["typescript"] += 3
+    if re.search(r"\$\(\s*(?:document|window|this|['\"])", text):
+        scores["javascript"] += 6
     if re.search(r"\bfunction\s+\w+\s*\(", text):
         scores["javascript"] += 4
 
@@ -515,64 +580,206 @@ def detect_language(
     if re.search(r"\bfun\s+\w+\s*\(|\bval\s+\w+\s*[:=]|\bdata\s+class\b", text):
         scores["kotlin"] += 6
     if re.search(
+        r"\b(?:listOf|mutableListOf|mapOf|mutableMapOf|setOf|emptyList|arrayOf)\(|\bit\.\w+"
+        r"|\bwhen\s*(?:\([^)\n]*\))?\s*\{|\b(?:suspend|override|private|internal)\s+fun\b"
+        r"|\bfun\s+main\s*\(",
+        text,
+    ):
+        scores["kotlin"] += 5
+    if re.search(
         r"\bfunc\s+\w+\s*\(.*\)\s*->|\bguard\s+let\b|\bimport\s+(SwiftUI|Foundation)\b",
+        text,
+    ):
+        scores["swift"] += 6
+    if re.search(
+        r"\bif\s+let\s+\w+\s*=|\bprotocol\s+\w+\s*(?::\s*\w+\s*)?\{"
+        r"|\b(?:struct|enum|extension)\s+\w+\s*:\s*[A-Z]\w*(?:\s*,\s*[A-Z]\w*)*[ \t]*\{"
+        r"|\bvar\s+\w+\s*:\s*[A-Z]\w*\??[ \t]*\{|\{\s*\$0\b|@(?:State|Published|Binding)\b"
+        r"|\\\([a-z_]\w*(?:\.\w+)*\)",
         text,
     ):
         scores["swift"] += 6
     if re.search(r"\bWidget\s+build\s*\(|\bStatelessWidget\b|\bvoid\s+main\s*\(\)\s*=>", text):
         scores["dart"] += 6
-    if re.search(r"\bfinal\s+\w+\s*=|^\s*import\s+['\"]dart:", text, re.M):
+    if re.search(r"\bfinal\s+\w+\s*=", text):
+        scores["dart"] += 6
+    if re.search(r"^\s*(?:Future<void>|void)\s+main\s*\(\s*\)", text, re.M):
+        scores["dart"] += 4
+    if re.search(r"^\s*import\s+['\"](?:dart|package):", text, re.M):
+        scores["dart"] += 10
+    if re.search(
+        r"@override\b|\bFuture<\w+>\s+\w+\s*\(|\brequired\s+this\.|\bsuper\.key\b|<\w+>\[\]"
+        r"|^\s*[A-Z]\w*\(this\.\w+[,)][^\n]*;\s*$",
+        text,
+        re.M,
+    ):
         scores["dart"] += 6
     if re.search(r"\bobject\s+\w+\s+extends\b|\bcase\s+class\b|\bdef\s+\w+.*:\s*\w+\s*=", text):
         scores["scala"] += 6
     if re.search(r"\bobject\s+\w+\s*\{", text) and re.search(r"\bdef\s+\w+", text):
         scores["scala"] += 8
+    if re.search(
+        r"\boverride\s+def\b|(?<![\w%$])s\"[^\"\n]*\$\{?\w|(?<![\w%$])f\"[^\"\n]*\$\w+%"
+        r"|\bcase\s+(?:\w+\s*:\s*[A-Z]\w*|_|\([^()\n]*\)|[A-Z]\w*\([^()\n]*\))\s*=>"
+        r"|^\s*case\s+\w+\s+extends\b|\bfor\s*\(?\s*\w+\s*<-",
+        text,
+        re.M,
+    ):
+        scores["scala"] += 6
+    if re.search(
+        r"\b(?:val|var)\s+\w+\s*:\s*[A-Z]\w*\["
+        r"|\bdef\s+\w+(?:\[[^\]\n]*\])?(?:\([^)\n]*\))*\s*:\s*[A-Z]\w*(?:\[[^\]\n]*\])?\s*=",
+        text,
+    ):
+        scores["scala"] += 4
 
     # Java / C#
     if re.search(r"\bpublic\s+(static\s+)?(class|void|int|String)\b|System\.out\.", text):
         scores["java"] += 6
-    if re.search(r"\busing\s+System\b|Console\.WriteLine|\bnamespace\s+[\w.]+", text):
+    if re.search(r"^\s*(?:import\s+javax?\.[\w.*]+|package\s+[a-z]\w*(?:\.\w+)+)\s*;", text, re.M):
+        scores["java"] += 8
+    if re.search(
+        r"@Override\b|\.stream\(\)|\bCollectors\.|\b(?:ArrayList|LinkedList)<"
+        r"|@(?:Get|Post|Put|Delete|Patch|Request)Mapping\b"
+        r"|@(?:RestController|Autowired|Service|Component|Entity)\b"
+        r"|\bsealed\s+interface\b|\bString\[\]\s+\w+|\bthrows\s+[A-Z]\w*",
+        text,
+    ):
+        scores["java"] += 6
+    if re.search(r"\busing\s+System\b|Console\.Write|\bnamespace\s+[\w.]+", text):
         scores["csharp"] += 6
+    if re.search(r"^\s*using\s+(?:static\s+)?[A-Z][\w.]*\s*;", text, re.M):
+        scores["csharp"] += 6
+    # C# shares `var`, `=>`, `async` and generics with JavaScript and Java, so it needs
+    # its own idioms: properties, Task, LINQ over lambdas, foreach..in, yield return.
+    if re.search(
+        r"\{\s*get;\s*(?:(?:private\s+|protected\s+)?(?:set|init);\s*)?\}"
+        r"|\basync\s+Task\b|\bTask(?:<|\.(?:WhenAll|WhenAny|Run|Delay|FromResult)\b)"
+        r"|\b(?:IEnumerable|IQueryable|IList|IReadOnlyList|ILogger|IActionResult|Dictionary)<"
+        r"|\.(?:Where|Select|SelectMany|FirstOrDefault|SingleOrDefault|OrderBy|OrderByDescending"
+        r"|GroupBy|Any|All|Sum|Count|ToList|ToArray|ToDictionary)\(\s*(?:async\s+)?\(?[\w\s,]*\)?\s*=>"
+        r"|\bforeach\s*\(\s*(?:var|string|int|[A-Z]\w*(?:<[^>\n]*>)?)\s+[\w(),\s]*?\bin\b"
+        r"|\byield\s+return\b",
+        text,
+    ):
+        scores["csharp"] += 8
+    if scores["csharp"] and re.search(
+        r"(?<![\w\"])\$@?\"[^\"\n]*\{|\(\s*(?:string|decimal)\s+[a-z_]\w*\s*[,)]"
+        r"|\bDateTime\.(?:Now|UtcNow|Today|Parse)\b|\bnew\[\]\s*\{",
+        text,
+    ):
+        scores["csharp"] += 4
 
     # C / C++
     if re.search(r"#include\s*<(iostream|vector|string|algorithm|memory)>|\bstd::", text):
         scores["cpp"] += 6
     elif re.search(r"#include\s*<[\w./]+>|\bprintf\s*\(|\bmalloc\s*\(", text):
         scores["c"] += 5
+    if re.search(
+        r"\btemplate\s*<|\bnullptr\b|^\s*(?:public|private|protected):\s*$|\bconst\s+auto\b",
+        text,
+        re.M,
+    ):
+        scores["cpp"] += 6
+    if re.search(r"\bvoid\s+\w+\s*\(\s*void\s*\)|\btypedef\s+struct\b", text):
+        scores["c"] += 5
+    if re.search(
+        r"\b(?:void|char|int|long|unsigned|float|double|u?int(?:8|16|32|64)_t|size_t"
+        r"|struct\s+\w+)\s*\*+\s*\w+",
+        text,
+    ):
+        scores["c"] += 4
 
     # Functional: Haskell / Clojure / Elixir
     if re.search(r"^\s*\w+\s*::\s*[\w\s\[\]()]+->|\bmodule\s+[A-Z]\w*\s+where\b", text, re.M):
         scores["haskell"] += 7
+    if re.search(
+        r"\bderiving\b|^\s*import\s+qualified\b|\bputStrLn\b|\bmapM_\b|^\w+\s+::\s+[A-Z]",
+        text,
+        re.M,
+    ):
+        scores["haskell"] += 4
     if re.search(r"\(\s*(defn|defmacro|ns|let)\s+[\w-]+", text):
         scores["clojure"] += 7
-    if re.search(r"\bdefmodule\s+[A-Z][\w.]*\s+do\b|\|>", text):
-        scores["elixir"] += 7
+    if re.search(r"\((?:->>?|doseq|defn-?|recur|lazy-seq|into|reduce|println)\s", text):
+        scores["clojure"] += 5
+    if re.search(r"\bdefmodule\s+[A-Z][\w.]*\s+do\b", text):
+        scores["elixir"] += 8
+    if re.search(r"^\s*defp?\s+\w+[^\n]*\bdo\s*$|\{:(?:ok|error|noreply|reply|stop)\b", text, re.M):
+        scores["elixir"] += 6
+    if re.search(
+        r"%\{[^}\n]*=>|%\{\s*\w+:|^\s*case\s+[^\n]+\s+do\s*$|\bfn\s+[\w,\s]*->", text, re.M
+    ):
+        scores["elixir"] += 4
+    # R 4.1+ shares the `|>` pipe with Elixir, so it is only a weak hint.
+    if "|>" in text:
+        scores["elixir"] += 3
 
     # Ruby / PHP / Lua / Perl
     if re.search(r"\bputs\s+|\bdo\s*\|[\w,\s]+\||\bend\b", text) and "def " in text:
         scores["ruby"] += 6
     elif re.search(r"""^[ \t]*puts[ \t]+["']""", text, re.M):
         scores["ruby"] += 3
+    if re.search(
+        r"\bdo\s*\|[\w,\s*]+\||\{\s*\|[\w,\s*]+\|\s|^\s*require(?:_relative)?\s+['\"][\w/.-]+['\"]\s*$"
+        r"|\battr_(?:reader|writer|accessor)\b",
+        text,
+        re.M,
+    ):
+        scores["ruby"] += 6
     if re.search(r"\$[a-zA-Z_]\w*\s*=|\bfunction\s+\w+\s*\(\$", text):
         scores["php"] += 6
-    lua_then = re.search(r"\bthen\b", text)
-    if re.search(r"\blocal\s+\w+\s*=", text) or (
-        lua_then and re.search(r"\bend\b", text[lua_then.end():])
+    if re.search(
+        r"\$this->|\bforeach\s*\(\s*\$\w+\s+as\s+\$|\bfunction\s+\w+\s*\([^)\n]*\$\w+"
+        r"|\bPHP_EOL\b|\$\w+\[['\"]\w+['\"]\]",
+        text,
+    ):
+        scores["php"] += 6
+    # Lua: `local x = ...`, `if ... then` closed by a bare `end`, method definitions.
+    if re.search(r"\blocal\s+function\s+\w+|\blocal\s+\w+(?:\s*,\s*\w+)*\s+=\s", text):
+        scores["lua"] += 6
+    if re.search(r"^\s*(?:if|elseif)\b[^\n]*\bthen\s*$", text, re.M) and re.search(
+        r"^\s*end\s*$", text, re.M
+    ):
+        scores["lua"] += 6
+    if re.search(
+        r"\bfunction\s+\w+[.:]\w+\s*\(|\bsetmetatable\s*\(|\bi?pairs\s*\(|\.\.\s*[\"']|[\"']\s*\.\.\s",
+        text,
     ):
         scores["lua"] += 6
     if re.search(r"\bmy\s+\$\w+\s*=|\buse\s+strict\s*;", text):
         scores["perl"] += 8
+    if re.search(r"\bsub\s+\w+\s*\{|\bmy\s+[@%]\w+|\bforeach\s+my\b|\bchomp\b|@_\b", text):
+        scores["perl"] += 6
 
     # SQL / R / Julia
-    sql_statement = re.search(r"\b(SELECT|INSERT\s+INTO|UPDATE|CREATE\s+TABLE)\b", text, re.I)
-    if sql_statement and re.search(
-        r"\b(FROM|VALUES|SET)\b", text[sql_statement.end():], re.I
+    # Upper-case keywords are a strong signal. Lower-case ones must start a line and look
+    # like a statement, so prose such as "select a vendor from the list" stays prose.
+    sql_statement = re.search(
+        r"\b(SELECT|INSERT\s+INTO|UPDATE|CREATE\s+TABLE|DELETE\s+FROM)\b", text
+    )
+    lower_statement = re.search(
+        r"^\s*(select|insert\s+into|update|create\s+table|delete\s+from)\b", text, re.M | re.I
+    )
+    if sql_statement and re.search(r"\b(FROM|VALUES|SET|WHERE)\b", text[sql_statement.end():]):
+        scores["sql"] += 6
+    elif (
+        lower_statement
+        and re.search(r"\b(from|values|set)\b", text[lower_statement.end():], re.I)
+        and re.search(r";\s*$|[=*]", text, re.M)
     ):
         scores["sql"] += 6
     elif re.match(r"(?i)^SELECT\s+\S[^;\r\n]*;\s*$", stripped):
         scores["sql"] += 4
+    if re.search(r"\bCREATE\s+(?:TABLE|INDEX|VIEW)\b|\bPRIMARY\s+KEY\b|\b(?:LEFT|INNER)\s+JOIN\b"
+                 r"|\bGROUP\s+BY\b|\bORDER\s+BY\b", text):
+        scores["sql"] += 4
     if re.search(r"\b\w+\s*<-\s*(function|c\(|read\.|ggplot)", text):
         scores["r"] += 6
+    if re.search(r"%>%|%in%|\blibrary\(\w+\)", text):
+        scores["r"] += 6
+    if re.search(r"^\s*[\w.]+\s*<-\s*\S", text, re.M):
+        scores["r"] += 3
     if re.search(r"^\s*function\s+\w+!?\([^\n]*\)\s*$", text, re.M) and re.search(
         r"^\s*end\s*$", text, re.M
     ) and re.search(r"::\w|\b[A-Z]\w*\[\]|\b\w+!\(", text):
@@ -585,8 +792,24 @@ def detect_language(
         re.I,
     ):
         scores["powershell"] += 8
-    if re.search(r"\b(if\s+\[\s+|fi\b|done\b|echo\s+\$)|^[ \t]*echo[ \t]+\S", text, re.M):
+    if re.search(
+        r"\bparam\s*\(|\[(?:string|int|switch|bool|CmdletBinding\(\)|pscustomobject|PSCustomObject)\]"
+        r"|\$_\.\w|\$\(\$\w",
+        text,
+    ):
+        scores["powershell"] += 6
+    # `fi` and `done` count only as statements, never as words inside prose.
+    if re.search(
+        r"\bif\s+\[\s|(?:^|;)\s*(?:fi|done)\b|\becho\s+\$|^[ \t]*echo[ \t]+\S", text, re.M
+    ):
         scores["bash"] += 5
+    if re.search(
+        r";\s*(?:then|do)\s*$|^\s*(?:esac|;;)\s*$|\[\[\s|\$\{\w+(?::-|:=|##?|%%?|/)"
+        r"|>&2|2>&1|2>/dev/null|^\s*set\s+-[euxo]+\b|^\s*case\s+\S+\s+in\s*$",
+        text,
+        re.M,
+    ):
+        scores["bash"] += 6
     if re.search(r'^\s*(resource|variable|provider|module)\s+"[\w-]+"', text, re.M):
         scores["hcl"] += 7
     if re.search(r"^\s*(?:locals|terraform)\s*\{", text, re.M):
@@ -595,13 +818,48 @@ def detect_language(
     # Fortran / COBOL
     if re.search(r"^\s*(PROGRAM|SUBROUTINE|IMPLICIT\s+NONE)\b", text, re.M | re.I):
         scores["fortran"] += 7
+    if re.search(
+        r"\bend[ \t]+(?:program|subroutine|function|module|do|if)\b"
+        r"|\bintent\s*\(\s*(?:in|out|inout)\s*\)|\bprint\s*\*\s*,",
+        text,
+        re.I,
+    ):
+        scores["fortran"] += 5
     if re.search(r"\b(IDENTIFICATION\s+DIVISION|PROCEDURE\s+DIVISION)\b", text, re.I):
         scores["cobol"] += 8
+    # COBOL fragments without division headers: PIC clauses, END-verbs, STOP RUN.
+    if re.search(
+        r"\bPIC(?:TURE)?\s+S?[9XA]|\bEND-(?:PERFORM|IF|READ|EVALUATE|WRITE)\b|\bSTOP\s+RUN\b"
+        r"|\bWORKING-STORAGE\s+SECTION\b",
+        text,
+    ):
+        scores["cobol"] += 8
+
+    # HTML fragments without a doctype
+    html_closing = set(
+        re.findall(
+            r"</(html|head|body|main|header|footer|nav|section|article|aside|div|span|p|a|ul|ol"
+            r"|li|form|label|button|select|option|textarea|table|thead|tbody|tr|td|th|h[1-6]"
+            r"|script|style|title|strong|em|template)\s*>",
+            text,
+            re.I,
+        )
+    )
+    if len(html_closing) >= 2:
+        scores["html"] += 6
+    if html_closing and stripped.startswith("<"):
+        scores["html"] += 4
 
     # CSS / YAML / TOML / INI / Markdown
     if re.search(r"(?<![\w-])[.#a-zA-Z][\w-]*\s*\{\s*[\w-]+\s*:\s*[^;{}\r\n]+[;}]", text):
         scores["css"] += 4
     if re.search(r"^\s*\$[\w-]+\s*:[^\n;]+;", text, re.M):
+        scores["scss"] += 8
+    if "{" in text and re.search(
+        r"^\s*@(?:use|forward|mixin|include|extend|each|function|return)\b|#\{\$|&(?:__|--)\w",
+        text,
+        re.M,
+    ):
         scores["scss"] += 8
     if re.search(r"^\s*\[[\w.-]+\]\s*$", text, re.M) and "=" in text:
         scores["toml"] += 4
@@ -613,9 +871,9 @@ def detect_language(
                 pass
             else:
                 scores["toml"] += 3
-    if re.search(r"^#{1,6}\s+\S+", text, re.M) and re.search(
-        r"^\s*(?:[-*]|\d+\.)\s+\S+", text, re.M
-    ):
+    if md_heading and re.search(r"^\s*(?:[-*]|\d+\.)\s+\S+", text, re.M):
+        scores["markdown"] += 4
+    if md_heading and re.search(r"^\s*\|?\s*:?-{3,}:?\s*\|", text, re.M):
         scores["markdown"] += 4
 
     nonblank = [
@@ -634,6 +892,13 @@ def detect_language(
     best_lang, best_score = max(scores.items(), key=lambda item: item[1])
     if best_score >= 3:
         return best_lang
+
+    # Prose has many words and almost no code punctuation; Pygments would still guess
+    # a language for it (an "import" in a sentence reads as Python).
+    words = len(re.findall(r"[A-Za-z]{2,}", stripped))
+    symbols = len(re.findall(r"[{}\[\]();=<>$@\\|]", stripped))
+    if words >= 12 and symbols * 40 < words:
+        return "text"
 
     # Fallback to Pygments lexer guessing on medium snippets when available.
     if len(stripped) >= 24:

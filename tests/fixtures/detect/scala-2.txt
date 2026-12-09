@@ -1,0 +1,17 @@
+trait Shape {
+  def area: Double
+}
+
+final class Circle(radius: Double) extends Shape {
+  override def area: Double = math.Pi * radius * radius
+}
+
+final class Rect(w: Double, h: Double) extends Shape {
+  override def area: Double = w * h
+}
+
+val shapes: List[Shape] = List(new Circle(1.5), new Rect(2, 3))
+val total = shapes.foldLeft(0.0)((acc, s) => acc + s.area)
+println(f"total area: $total%.2f")
+
+shapes.collect { case c: Circle => c }.foreach(c => println(c.area))

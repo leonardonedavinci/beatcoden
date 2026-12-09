@@ -1,0 +1,24 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+
+class Matrix {
+public:
+    Matrix(size_t rows, size_t cols) : rows_(rows), cols_(cols), data_(rows * cols, 0.0) {}
+
+    double& operator()(size_t r, size_t c) { return data_[r * cols_ + c]; }
+
+    double max() const {
+        return *std::max_element(data_.begin(), data_.end());
+    }
+
+private:
+    size_t rows_, cols_;
+    std::vector<double> data_;
+};
+
+int main() {
+    Matrix m(3, 3);
+    m(1, 2) = 4.5;
+    std::cout << "max: " << m.max() << '\n';
+}

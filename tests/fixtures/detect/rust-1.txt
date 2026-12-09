@@ -1,0 +1,25 @@
+use std::collections::HashMap;
+
+#[derive(Debug)]
+struct Inventory {
+    items: HashMap<String, u32>,
+}
+
+impl Inventory {
+    fn new() -> Self {
+        Self { items: HashMap::new() }
+    }
+
+    fn add(&mut self, name: &str, qty: u32) {
+        *self.items.entry(name.to_string()).or_insert(0) += qty;
+    }
+
+    fn take(&mut self, name: &str, qty: u32) -> Result<(), String> {
+        let stock = self.items.get_mut(name).ok_or("unknown item")?;
+        if *stock < qty {
+            return Err(format!("only {} left", stock));
+        }
+        *stock -= qty;
+        Ok(())
+    }
+}

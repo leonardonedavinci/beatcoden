@@ -1,0 +1,5 @@
+[
+  {"id": 1, "title": "Neon", "bpm": 124, "tags": ["synth", "night"]},
+  {"id": 2, "title": "Rain", "bpm": 92, "tags": []},
+  {"id": 3, "title": "Reactor", "bpm": 128, "tags": ["dark"], "explicit": false}
+]

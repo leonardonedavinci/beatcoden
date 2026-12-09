@@ -1,0 +1,29 @@
+import asyncio
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Job:
+    name: str
+    retries: int = 3
+    tags: list[str] = field(default_factory=list)
+
+
+async def run(job: Job) -> bool:
+    for attempt in range(job.retries):
+        try:
+            await asyncio.sleep(0.1 * attempt)
+            return True
+        except TimeoutError:
+            continue
+    return False
+
+
+async def main() -> None:
+    jobs = [Job("build"), Job("test", retries=5)]
+    results = await asyncio.gather(*(run(job) for job in jobs))
+    print(dict(zip((job.name for job in jobs), results)))
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

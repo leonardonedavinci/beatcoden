@@ -1,0 +1,19 @@
+case class Employee(name: String, team: String, salary: Double)
+
+object Payroll {
+  def byTeam(staff: Seq[Employee]): Map[String, Double] =
+    staff.groupBy(_.team).map { case (team, people) => team -> people.map(_.salary).sum }
+
+  def topEarner(staff: Seq[Employee]): Option[Employee] =
+    staff.maxByOption(_.salary)
+
+  def main(args: Array[String]): Unit = {
+    val staff = List(
+      Employee("Ana", "core", 5200),
+      Employee("Bo", "web", 4800),
+      Employee("Cy", "core", 6100)
+    )
+    byTeam(staff).foreach { case (team, total) => println(s"$team: $total") }
+    println(topEarner(staff).map(_.name).getOrElse("nobody"))
+  }
+}

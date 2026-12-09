@@ -1,0 +1,10 @@
+SELECT c.name,
+       COUNT(o.id) AS orders,
+       SUM(o.total) AS revenue
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.created_at >= DATE '2024-01-01'
+GROUP BY c.name
+HAVING SUM(o.total) > 1000
+ORDER BY revenue DESC
+LIMIT 10;

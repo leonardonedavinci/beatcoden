@@ -1,0 +1,9 @@
+Hi team,
+
+Thanks for joining the planning call today. Here is a short summary of what we agreed.
+We will ship the new onboarding flow at the end of the month, after the design review.
+Marta will own the copy and Tom will help with the screenshots for the help center.
+If anything blocks you, please write in the channel instead of waiting for the weekly sync.
+
+Have a nice evening,
+Lena

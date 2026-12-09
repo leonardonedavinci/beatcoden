@@ -1,0 +1,20 @@
+module Main where
+
+import qualified Data.Map as Map
+import Data.List (sortOn)
+
+data Item = Item { name :: String, price :: Double } deriving (Show)
+
+total :: [Item] -> Double
+total = sum . map price
+
+cheapest :: [Item] -> Maybe Item
+cheapest [] = Nothing
+cheapest items = Just (head (sortOn price items))
+
+main :: IO ()
+main = do
+  let basket = [Item "tea" 3.5, Item "bread" 2.1, Item "jam" 4.0]
+  print (total basket)
+  print (cheapest basket)
+  print (Map.fromList [(name i, price i) | i <- basket])

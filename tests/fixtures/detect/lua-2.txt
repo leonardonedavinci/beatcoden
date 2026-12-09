@@ -1,0 +1,20 @@
+config = {
+  width = 800,
+  height = 600,
+  title = "Demo",
+}
+
+function clamp(value, low, high)
+  if value < low then
+    return low
+  elseif value > high then
+    return high
+  end
+  return value
+end
+
+for key, value in pairs(config) do
+  print(key, value)
+end
+
+print(clamp(1200, 0, config.width))

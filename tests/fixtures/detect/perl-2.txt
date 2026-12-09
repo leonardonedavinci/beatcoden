@@ -1,0 +1,15 @@
+sub average {
+    my @numbers = @_;
+    return 0 unless @numbers;
+    my $sum = 0;
+    $sum += $_ for @numbers;
+    return $sum / scalar @numbers;
+}
+
+my @scores = (88, 92, 79, 95);
+my $avg = average(@scores);
+print "Average: $avg\n";
+
+foreach my $score (@scores) {
+    print "$score is above average\n" if $score > $avg;
+}

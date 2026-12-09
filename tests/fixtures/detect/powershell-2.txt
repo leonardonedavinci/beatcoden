@@ -1,0 +1,17 @@
+function Test-Port {
+    [CmdletBinding()]
+    param([string]$ComputerName, [int]$Port)
+
+    try {
+        $client = New-Object System.Net.Sockets.TcpClient
+        $client.Connect($ComputerName, $Port)
+        $true
+    } catch {
+        $false
+    } finally {
+        if ($client) { $client.Dispose() }
+    }
+}
+
+$servers = @('web01', 'web02')
+$servers | ForEach-Object { [pscustomobject]@{ Name = $_; Open = Test-Port $_ 443 } }

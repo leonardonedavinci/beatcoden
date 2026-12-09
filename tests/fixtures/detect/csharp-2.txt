@@ -1,0 +1,23 @@
+public class InvoiceService
+{
+    private readonly IInvoiceRepository _repository;
+    private readonly ILogger<InvoiceService> _logger;
+
+    public InvoiceService(IInvoiceRepository repository, ILogger<InvoiceService> logger)
+    {
+        _repository = repository;
+        _logger = logger;
+    }
+
+    public string Currency { get; set; } = "EUR";
+
+    public async Task<decimal> TotalDueAsync(int customerId)
+    {
+        var invoices = await _repository.GetOpenAsync(customerId);
+        var total = invoices.Where(i => !i.IsPaid).Sum(i => i.Amount);
+        _logger.LogInformation("Customer {Id} owes {Total} {Currency}", customerId, total, Currency);
+        return total;
+    }
+
+    public bool IsOverdue(Invoice invoice) => invoice.DueDate < DateTime.UtcNow && !invoice.IsPaid;
+}

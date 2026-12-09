@@ -1,0 +1,26 @@
+:root {
+  --accent: #ff7536;
+  --ink: #1d1d1f;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.button {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  background: var(--accent);
+}
+
+.button:hover {
+  filter: brightness(1.1);
+}
+
+@media (max-width: 600px) {
+  .button {
+    width: 100%;
+  }
+}

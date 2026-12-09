@@ -1,0 +1,14 @@
+var client = new HttpClient();
+var urls = new[] { "https://example.com", "https://example.org" };
+
+var tasks = urls.Select(async url =>
+{
+    var started = DateTime.UtcNow;
+    var body = await client.GetStringAsync(url);
+    return (url, body.Length, DateTime.UtcNow - started);
+});
+
+foreach (var (url, length, elapsed) in await Task.WhenAll(tasks))
+{
+    Console.WriteLine($"{url}: {length} bytes in {elapsed.TotalMilliseconds:F0} ms");
+}

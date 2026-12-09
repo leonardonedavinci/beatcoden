@@ -1,0 +1,24 @@
+using Microsoft.AspNetCore.Builder;
+using System.Linq;
+
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+var products = new List<Product>
+{
+    new("Keyboard", 49.90m, 12),
+    new("Mouse", 19.50m, 0),
+    new("Monitor", 189.00m, 4),
+};
+
+app.MapGet("/products", () => products.Where(p => p.Stock > 0).OrderBy(p => p.Price));
+
+app.MapGet("/products/{name}", (string name) =>
+{
+    var product = products.FirstOrDefault(p => p.Name == name);
+    return product is null ? Results.NotFound() : Results.Ok(product);
+});
+
+app.Run();
+
+record Product(string Name, decimal Price, int Stock);

@@ -1,0 +1,24 @@
+const list = document.querySelector("#todo-list");
+const form = document.querySelector("form");
+
+function render(items) {
+  list.innerHTML = "";
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.textContent = item.title;
+    li.classList.toggle("done", item.done);
+    list.appendChild(li);
+  }
+}
+
+let todos = JSON.parse(localStorage.getItem("todos") ?? "[]");
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const title = form.elements.title.value.trim();
+  if (!title) return;
+  todos = [...todos, { title, done: false }];
+  localStorage.setItem("todos", JSON.stringify(todos));
+  render(todos);
+});
+
+render(todos);

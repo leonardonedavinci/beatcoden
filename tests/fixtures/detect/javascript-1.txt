@@ -1,0 +1,22 @@
+const express = require("express");
+const { readFile } = require("fs/promises");
+
+const app = express();
+app.use(express.json());
+
+app.get("/api/users/:id", async (req, res) => {
+  try {
+    const raw = await readFile("./users.json", "utf8");
+    const users = JSON.parse(raw);
+    const user = users.find((u) => u.id === Number(req.params.id));
+    if (!user) {
+      return res.status(404).json({ error: "not found" });
+    }
+    res.json(user);
+  } catch (err) {
+    console.error(err);
+    res.status(500).end();
+  }
+});
+
+app.listen(3000, () => console.log("listening on 3000"));

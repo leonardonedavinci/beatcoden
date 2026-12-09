@@ -1,0 +1,12 @@
+library(palmerpenguins)
+
+heavy <- penguins |>
+  subset(!is.na(body_mass_g) & body_mass_g > 4500) |>
+  transform(mass_kg = body_mass_g / 1000)
+
+by_species <- aggregate(mass_kg ~ species, data = heavy, FUN = mean)
+print(by_species)
+
+if (nrow(heavy) > 0) {
+  hist(heavy$mass_kg, main = "Heavy penguins", xlab = "kg")
+}
