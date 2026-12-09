@@ -1348,6 +1348,18 @@
       .export-strip { gap: 0.35rem; }
       .export-strip .keycap { padding-inline: 0.5rem; }
     }
+    @media (min-width: 481px) and (max-width: 720px) {
+      /* The brand keeps its natural width and the icon-only links wrap beside it. With
+         labels in an auto column the links took the whole row and squeezed the logo to zero. */
+      .rail { grid-template-columns: auto minmax(0, 1fr); }
+      .rail-right { justify-content: flex-end; gap: 0.45rem; }
+      .github-link, .vscode-link, .donate-link {
+        justify-content: center;
+        min-width: 2rem;
+        padding-inline: 0.35rem;
+      }
+      .github-label, .vscode-label, .donate-label { display: none; }
+    }
     @media (max-width: 339px) {
       .theme-picker span { display: none; }
     }

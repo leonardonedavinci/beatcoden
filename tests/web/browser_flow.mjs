@@ -94,6 +94,18 @@ try {
     "The second tab should share the same browser identity");
   await page.send("Page.bringToFront");
   assert.ok(await page.evaluate("Boolean(document.querySelector('header .rail-right #online-count'))"));
+  for (const width of [481, 540, 720]) {
+    await page.send("Emulation.setDeviceMetricsOverride", {width, height: 700, deviceScaleFactor: 1, mobile: false});
+    const header = await page.evaluate(`(() => {
+      const logo = document.querySelector(".brand-logo").getBoundingClientRect();
+      const links = document.querySelector(".rail-right").getBoundingClientRect();
+      return {logo: logo.width, gap: links.left - logo.right, wide: document.documentElement.scrollWidth > innerWidth};
+    })()`);
+    assert.ok(header.logo >= 120, `Logo shrank to ${header.logo}px at ${width}px`);
+    assert.ok(header.gap >= 0, `Header links overlap the logo at ${width}px`);
+    assert.equal(header.wide, false, `Header overflows at ${width}px`);
+  }
+  await page.send("Emulation.clearDeviceMetricsOverride");
   assert.ok(await page.evaluate("!document.querySelector('#server-telemetry')"));
   assert.equal(await page.evaluate(value), starter);
   assert.equal(await page.evaluate(exampleValue), "starter");
