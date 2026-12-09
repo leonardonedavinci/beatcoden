@@ -1,5 +1,250 @@
 // Editable source examples for beatcoden.
 const codeExamples = {
+  // Featured: full-length tracks with intro, main, breakdown and drop. Listed first.
+  club: {language: "javascript", title: "Club night", featured: true, source: `// Build a club set that rises in tempo and never repeats an artist twice in a row.
+const crate = [
+  { title: "Midnight Shuffle", artist: "Lumen", bpm: 122, energy: 3 },
+  { title: "Velvet Groove", artist: "Orbit", bpm: 124, energy: 4 },
+  { title: "Glass Disco", artist: "Lumen", bpm: 125, energy: 4 },
+  { title: "Paris After Dark", artist: "Mira", bpm: 126, energy: 5 },
+  { title: "Filter Fever", artist: "Orbit", bpm: 127, energy: 5 },
+  { title: "Sunrise Edit", artist: "Mira", bpm: 128, energy: 3 },
+];
+
+function byTempo(a, b) {
+  return a.bpm - b.bpm || b.energy - a.energy;
+}
+
+function pickNext(pool, previous) {
+  const index = pool.findIndex((track) => track.artist !== previous?.artist);
+  return index === -1 ? pool.shift() : pool.splice(index, 1)[0];
+}
+
+export function buildSet(tracks, minutes = 60) {
+  const pool = [...tracks].sort(byTempo);
+  const set = [];
+  let elapsed = 0;
+
+  while (pool.length > 0 && elapsed < minutes) {
+    const track = pickNext(pool, set.at(-1));
+    set.push({ ...track, startsAt: elapsed });
+    elapsed += 6;
+  }
+  return set;
+}
+
+export function describe(set) {
+  return set.map((track) => {
+    const clock = String(track.startsAt).padStart(2, "0");
+    return \`\${clock}:00  \${track.artist} - \${track.title} (\${track.bpm} BPM)\`;
+  });
+}
+
+const tonight = buildSet(crate, 36);
+for (const line of describe(tonight)) {
+  console.log(line);
+}`},
+  neon: {language: "csharp", title: "Neon highway", featured: true, source: `using System;
+using System.Collections.Generic;
+
+namespace Synthwave
+{
+    record Segment(string Name, int Bars, double Brightness);
+
+    class NeonHighway
+    {
+        private readonly List<Segment> _segments = new();
+
+        internal NeonHighway Add(string name, int bars, double brightness)
+        {
+            _segments.Add(new Segment(name, bars, Math.Clamp(brightness, 0.0, 1.0)));
+            return this;
+        }
+
+        internal int TotalBars()
+        {
+            int total = 0;
+            foreach (Segment segment in _segments)
+            {
+                total += segment.Bars;
+            }
+            return total;
+        }
+
+        internal IEnumerable<string> Drive(int bpm)
+        {
+            double secondsPerBar = 240.0 / bpm;
+            double clock = 0.0;
+
+            foreach (Segment segment in _segments)
+            {
+                string glow = new string('*', (int)(segment.Brightness * 10));
+                yield return $"{clock,6:F1}s  {segment.Name,-12} {glow}";
+                clock += segment.Bars * secondsPerBar;
+            }
+        }
+    }
+
+    static class Program
+    {
+        static void Main()
+        {
+            NeonHighway ride = new NeonHighway()
+                .Add("Garage", 4, 0.2)
+                .Add("On-ramp", 8, 0.5)
+                .Add("City lights", 16, 0.8)
+                .Add("Sunset strip", 8, 1.0)
+                .Add("Exit", 4, 0.3);
+
+            Console.WriteLine($"{ride.TotalBars()} bars of neon");
+            foreach (string line in ride.Drive(118))
+            {
+                Console.WriteLine(line);
+            }
+        }
+    }
+}`},
+  reactor: {language: "rust", title: "Reactor core", featured: true, source: `use std::fmt;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Phase {
+    Idle,
+    Charging,
+    Overdrive,
+    Cooldown,
+}
+
+struct Reactor {
+    heat: f32,
+    phase: Phase,
+}
+
+impl Reactor {
+    fn new() -> Self {
+        Reactor { heat: 0.0, phase: Phase::Idle }
+    }
+
+    fn pulse(&mut self, load: f32) {
+        self.heat = (self.heat + load * 0.25).min(1.0);
+        self.phase = match self.heat {
+            h if h < 0.2 => Phase::Idle,
+            h if h < 0.6 => Phase::Charging,
+            h if h < 0.95 => Phase::Overdrive,
+            _ => Phase::Cooldown,
+        };
+        if self.phase == Phase::Cooldown {
+            self.heat *= 0.5;
+        }
+    }
+}
+
+impl fmt::Display for Reactor {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let bar = "#".repeat((self.heat * 20.0) as usize);
+        write!(f, "{:<10} [{:<20}]", format!("{:?}", self.phase), bar)
+    }
+}
+
+fn main() {
+    let mut core = Reactor::new();
+    let loads = [0.4, 0.8, 1.2, 1.6, 2.0, 0.6, 0.3, 1.0];
+
+    for (step, load) in loads.iter().enumerate() {
+        core.pulse(*load);
+        println!("step {:>2}: {}", step + 1, core);
+    }
+}`},
+  rainy: {language: "python", title: "Rainy cafe", featured: true, source: `from dataclasses import dataclass
+from statistics import mean
+
+
+@dataclass
+class Order:
+    drink: str
+    minutes: int
+    cozy: bool = True
+
+
+MENU = {"latte": 4, "matcha": 5, "cocoa": 3, "espresso": 2}
+
+
+def brew(drink: str) -> Order:
+    minutes = MENU.get(drink, 4)
+    return Order(drink=drink, minutes=minutes, cozy=drink != "espresso")
+
+
+def rainy_afternoon(guests: list[str]) -> list[Order]:
+    orders = []
+    for guest in guests:
+        favourite = "cocoa" if guest.startswith("k") else "latte"
+        orders.append(brew(favourite))
+    return orders
+
+
+def playlist_mood(orders: list[Order]) -> str:
+    cozy_share = mean(1.0 if order.cozy else 0.0 for order in orders)
+    if cozy_share > 0.75:
+        return "slow vinyl crackle"
+    if cozy_share > 0.4:
+        return "warm keys and soft drums"
+    return "upbeat jazz-hop"
+
+
+def wait_time(orders: list[Order]) -> int:
+    return sum(order.minutes for order in orders)
+
+
+def closing_time(orders: list[Order], open_minutes: int = 45) -> bool:
+    # The cafe closes once the queue takes longer than the evening has left.
+    remaining = open_minutes - wait_time(orders)
+    return remaining <= 0
+
+
+guests = ["kira", "leo", "kai", "mia", "noor"]
+orders = rainy_afternoon(guests)
+print(f"{len(orders)} orders, {wait_time(orders)} minutes at the counter")
+print(f"Tonight's soundtrack: {playlist_mood(orders)}")
+if closing_time(orders):
+    print("Last call: the rain plays the outro.")`},
+  nightbus: {language: "bash", title: "Night bus", featured: true, source: `#!/usr/bin/env bash
+# Count the stops of a night bus route and announce each one with a beat.
+set -euo pipefail
+
+route_name="N47"
+tempo=172
+stops=(Depot Riverside "Old Market" Station Harbour Uptown "Last Stop")
+
+beat_length() {
+  local bpm=$1
+  echo "scale=3; 60 / $bpm" | bc
+}
+
+announce() {
+  local index=$1 stop=$2
+  if (( index == 0 )); then
+    printf '%s departs from %s\\n' "$route_name" "$stop"
+  elif (( index == \${#stops[@]} - 1 )); then
+    printf 'Final stop: %s\\n' "$stop"
+  else
+    printf 'Next stop %d: %s\\n' "$index" "$stop"
+  fi
+}
+
+beat=$(beat_length "$tempo")
+echo "Route $route_name at $tempo BPM, one beat every \${beat}s"
+
+for index in "\${!stops[@]}"; do
+  announce "$index" "\${stops[$index]}"
+  for step in 1 2 3 4; do
+    if (( step % 2 == 0 )); then
+      printf '  snare\\n'
+    else
+      printf '  kick\\n'
+    fi
+  done
+done
+
+echo "Lights off. See you tomorrow night."`},
   clean: {language: "python", title: "Discount calculator", source: `def calculate_discount(prices, member_level):
     # Apply tiered discount to positive item prices
     rates = {"silver": 0.05, "gold": 0.15, "platinum": 0.25}

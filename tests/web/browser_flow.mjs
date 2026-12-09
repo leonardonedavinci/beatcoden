@@ -98,6 +98,13 @@ try {
   assert.equal(await page.evaluate(value), starter);
   assert.equal(await page.evaluate(exampleValue), "starter");
   assert.ok(await page.evaluate("!document.querySelector('#load-example optgroup, #ab-panel')"));
+  assert.ok(await page.evaluate(`(() => {
+    const labels = [...document.querySelectorAll('#load-example option:not([disabled])')].map(o => o.text);
+    const featured = labels.findIndex(label => !label.startsWith('★ '));
+    const rest = labels.slice(featured);
+    return featured >= 5 && rest.every(label => !label.startsWith('★ ')) &&
+      rest.every((label, i) => i === 0 || rest[i - 1].localeCompare(label) <= 0);
+  })()`), "Featured full tracks come first, then every other example A-Z");
   assert.ok(await page.evaluate("Boolean(document.querySelector('.trigger-row #generate-track + .language-picker #language-select'))"));
   assert.deepEqual(await page.evaluate("[...document.querySelectorAll('.trigger-row button, .trigger-row input')].map(control => control.id)"),
     ["generate-track"]);
@@ -168,7 +175,7 @@ try {
       const langName = langOption.dataset.name || langOption.text;
       if (examples.value !== option.value || !editor.value.trim() ||
           !langOption.text.startsWith(langName + " · ") ||
-          !option.text.startsWith(langName + " · ") ||
+          !option.text.replace(/^★ /, "").startsWith(langName + " · ") ||
           preview.textContent !== editor.value ||
           (langSelect.value !== "text" && !preview.querySelector(".token"))) {
         problems.push(option.text);

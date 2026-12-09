@@ -3304,11 +3304,17 @@ for bar, step, voice, pitch in pattern:
       refreshPreview();
       langSelect.addEventListener("change", handleSourceChange);
       const languageNames = new Map(Array.from(langSelect.options, option => [option.value, option.dataset.name || option.text]));
-      const entries = Object.entries(codeExamples).map(([id, {language, title}]) => [
-        id, `${languageNames.get(language)} · ${title}`
+      // Featured full-length tracks first, in catalog order; then every other example A-Z.
+      const entries = Object.entries(codeExamples).map(([id, {language, title, featured}]) => [
+        id, `${featured ? "★ " : ""}${languageNames.get(language)} · ${title}`, Boolean(featured)
       ]);
-      entries.sort((a, b) => a[1].localeCompare(b[1]));
-      for (const [id, label] of entries) examples.add(new Option(label, id));
+      const starterOption = examples.querySelector('option[value="starter"]');
+      const rest = entries.filter(([, , featured]) => !featured);
+      if (starterOption) rest.push(["starter", starterOption.textContent, false]);
+      rest.sort((a, b) => a[1].localeCompare(b[1]));
+      for (const [id, label] of [...entries.filter(([, , featured]) => featured), ...rest]) {
+        examples.add(id === "starter" && starterOption ? starterOption : new Option(label, id));
+      }
 
       examples.addEventListener("change", () => {
         const example = exampleById[examples.value];
