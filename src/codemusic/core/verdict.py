@@ -55,7 +55,7 @@ VERDICTS: dict[str, tuple[tuple[str, str], ...]] = {
     ),
     "deep_nesting": (
         (
-            "Russian Doll Symphony",
+            "Box-in-a-Box Symphony",
             "An if inside a for inside an if; the indent needs its own postcode.",
         ),
         (
@@ -64,7 +64,7 @@ VERDICTS: dict[str, tuple[tuple[str, str], ...]] = {
         ),
         ("Inception Mixtape", "A loop within a dream within a loop. Kick the indent to wake up."),
         (
-            "Matryoshka Breakbeat",
+            "Rabbit Hole Breakbeat",
             "Open one block, find another. The right margin is getting lonely.",
         ),
     ),
