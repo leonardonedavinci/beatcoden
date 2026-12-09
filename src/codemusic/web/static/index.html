@@ -386,7 +386,13 @@
       font: 500 0.85rem/1.3 "IBM Plex Sans", sans-serif;
     }
 
-    .online-count {
+    .live-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .online-count, .track-count {
       display: inline-flex;
       align-items: center;
       gap: 0.3rem;
@@ -394,7 +400,7 @@
       white-space: nowrap;
       font: 500 0.72rem/1.2 "JetBrains Mono", monospace;
     }
-    .online-count strong { color: var(--ink); }
+    .online-count strong, .track-count strong { color: var(--ink); }
 
     .rail-right {
       display: flex;
@@ -1344,7 +1350,7 @@
         gap: 0.25rem;
       }
       .rail-right:has(> .donate-link[hidden]) { grid-template-columns: repeat(2, auto); }
-      .rail-right > .online-count, .rail-right > .theme-picker { grid-column: 1 / -1; }
+      .rail-right > .live-stats, .rail-right > .theme-picker { grid-column: 1 / -1; }
       .export-strip { gap: 0.35rem; }
       .export-strip .keycap { padding-inline: 0.5rem; }
     }
@@ -1378,8 +1384,13 @@
     </div>
 
     <div class="rail-right">
-      <span class="online-count" title="Browser profiles active in the last 90 seconds">
-        Online <strong id="online-count">—</strong>
+      <span class="live-stats">
+        <span class="track-count" title="Tracks generated on beatcoden.com, from the site and the VS Code extension">
+          Tracks <strong id="track-count">—</strong>
+        </span>
+        <span class="online-count" title="Browser profiles active in the last 90 seconds">
+          Online <strong id="online-count">—</strong>
+        </span>
       </span>
       <label class="theme-picker" for="theme-select">
         <span>Theme</span>
@@ -2793,6 +2804,7 @@ for (const line of describe(tonight)) {
             return;
           }
           const track = showTrack(wav, submission);
+          if (isBrowser) window.dispatchEvent(new Event("beatcoden:track-generated"));
           if (analysis) void loadTrackAnalysis(track, controller, analysis);
           status.textContent = "";
         }
@@ -2836,6 +2848,7 @@ for (const line of describe(tonight)) {
       });
 
       const onlineCount = document.getElementById("online-count");
+      const trackCount = document.getElementById("track-count");
       let presencePending = false;
       async function refreshPresence() {
         if (presencePending) return;
@@ -2850,8 +2863,11 @@ for (const line of describe(tonight)) {
           if (!response.ok) throw new Error("Presence unavailable");
           const data = await response.json();
           onlineCount.textContent = data.online_visitors;
+          trackCount.textContent = Number.isInteger(data.generated_tracks)
+            ? data.generated_tracks.toLocaleString("en-US") : "—";
         } catch {
           onlineCount.textContent = "—";
+          trackCount.textContent = "—";
         } finally {
           presencePending = false;
         }
@@ -2862,6 +2878,8 @@ for (const line of describe(tonight)) {
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) refreshPresence();
       });
+      // A finished track changes the total: show it now instead of at the next poll.
+      window.addEventListener("beatcoden:track-generated", refreshPresence);
       drawScope();
       new ResizeObserver(drawDna).observe(dnaCanvas);
 

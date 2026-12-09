@@ -276,6 +276,7 @@ paths:
                 active_generations: 0
                 render_capacity: 2
                 sample_rate: 44100
+                generated_tracks: 1234
           headers:
             Cache-Control:
               required: true
@@ -302,11 +303,15 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [online_visitors]
+                required: [online_visitors, generated_tracks]
                 properties:
                   online_visitors:
                     type: integer
                     minimum: 1
+                  generated_tracks:
+                    type: integer
+                    minimum: 0
+                    description: Скільки треків згенеровано загалом (ADR 0004).
           headers:
             Cache-Control:
               required: true
@@ -601,6 +606,7 @@ components:
       - active_generations
       - render_capacity
       - sample_rate
+      - generated_tracks
       properties:
         active_generations:
           type: integer
@@ -610,6 +616,10 @@ components:
           description: Максимальна кількість одночасних генерацій у цьому процесі.
         sample_rate:
           type: integer
+        generated_tracks:
+          type: integer
+          minimum: 0
+          description: Скільки WAV-треків згенеровано загалом. Переживає перезапуск, якщо задано CODEMUSIC_COUNTER_FILE (ADR 0004).
     Health:
       type: object
       required:

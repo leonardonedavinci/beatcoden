@@ -37,4 +37,6 @@ async def heartbeat_presence(
     browser_id: Annotated[UUID, Header(alias=BROWSER_ID_HEADER)],
 ) -> JSONResponse:
     count = request.app.state.presence.heartbeat(browser_id)
-    return JSONResponse({"online_visitors": count}, headers={"Cache-Control": "no-store"})
+    # The page shows the track total next to Online, so one poll updates both.
+    payload = {"online_visitors": count, "generated_tracks": request.app.state.generations.total}
+    return JSONResponse(payload, headers={"Cache-Control": "no-store"})

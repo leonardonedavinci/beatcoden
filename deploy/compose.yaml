@@ -10,6 +10,10 @@ services:
       CODEMUSIC_PUBLIC_ORIGIN: ${CODEMUSIC_PUBLIC_ORIGIN:-}
       # Optional https donation page (Ko-fi) for the header and footer links. Empty: no links.
       CODEMUSIC_DONATE_URL: ${CODEMUSIC_DONATE_URL:-}
+      # One number: how many tracks were generated (ADR 0004). Kept on the volume below.
+      CODEMUSIC_COUNTER_FILE: /data/generations.txt
+    volumes:
+      - counter:/data
     ports:
       - "127.0.0.1:8000:8000"
     read_only: true
@@ -27,3 +31,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+
+volumes:
+  counter:

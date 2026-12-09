@@ -35,7 +35,8 @@ Use `uv` to install the dependencies from `uv.lock` into `.venv`.
 - **Same code, same track.** The sha256 of the input is the only source of randomness. No current
   time and no unseeded random generator in the core. Every core feature has a determinism test.
 - **No storage.** Nothing is kept between requests: no database, no files written on the server.
-  A feature that needs history or share links revisits ADR 0003 first.
+  The one exception is the total track count, a single number in `CODEMUSIC_COUNTER_FILE`
+  (ADR 0004). A feature that needs history or share links revisits ADR 0003 first.
 - **Errors:** the core raises subclasses of `CodemusicError` with a stable `code`. The API returns
   one shape for every error: `{"error": {"code": "...", "message": "..."}}`.
 - **Every route that renders audio enforces input-size and track-length limits.**

@@ -128,9 +128,10 @@ BrowserId = Annotated[UUID | None, Header(alias=BROWSER_ID_HEADER)]
 
 
 @router.get("/api/v1/status", operation_id="getServerStatus", response_class=JSONResponse)
-async def get_server_status() -> Response:
+async def get_server_status(request: Request) -> Response:
     payload = snapshot_status()
     payload["sample_rate"] = SAMPLE_RATE
+    payload["generated_tracks"] = request.app.state.generations.total
     return JSONResponse(payload, headers={"Cache-Control": "no-store"})
 
 
@@ -161,6 +162,7 @@ async def generate_track(
 
     if wav is None:
         return Response(status_code=499)
+    request.app.state.generations.increment()
     logger.info("track_render_completed elapsed_ms=%.3f", (perf_counter() - started) * 1000)
     return Response(wav, media_type="audio/wav", headers={"Cache-Control": "no-store"})
 

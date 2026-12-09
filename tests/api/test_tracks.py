@@ -106,7 +106,9 @@ def test_status_and_midi_endpoints_report_live_telemetry_and_valid_smf():
     status = client.get("/api/v1/status")
     assert status.status_code == 200
     s_body = status.json()
-    assert s_body == {"active_generations": 0, "render_capacity": 2, "sample_rate": 44_100}
+    assert s_body == {
+        "active_generations": 0, "render_capacity": 2, "sample_rate": 44_100, "generated_tracks": 0,
+    }
 
     midi = client.post(
         "/api/v1/midi", content=b"fn main() { let x = 1; }",

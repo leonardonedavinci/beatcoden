@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from codemusic import __version__
 from codemusic.api.assets import AssetVersions, VersionedStaticFiles
 from codemusic.api.errors import register_error_handlers
+from codemusic.api.generations import GenerationCounter
 from codemusic.api.page import page_router
 from codemusic.api.presence import Presence
 from codemusic.api.presence import router as presence_router
@@ -18,6 +19,7 @@ STATIC_DIR = Path(__file__).resolve().parent.parent / "web" / "static"
 def create_app() -> FastAPI:
     app = FastAPI(title="beatcoden", version=__version__)
     app.state.presence = Presence()
+    app.state.generations = GenerationCounter.from_environment()
     register_error_handlers(app)
 
     # HEAD too: uptime monitors (UptimeRobot) check with HEAD by default.

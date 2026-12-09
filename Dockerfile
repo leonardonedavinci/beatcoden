@@ -12,8 +12,10 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY src ./src
 
+# /data holds only the track counter (ADR 0004). A new named volume copies this owner.
 RUN uv sync --locked --no-dev --no-editable --no-cache && \
-    useradd --create-home --shell /usr/sbin/nologin appuser
+    useradd --create-home --shell /usr/sbin/nologin appuser && \
+    mkdir /data && chown appuser:appuser /data
 
 ENV HOME=/home/appuser
 USER appuser

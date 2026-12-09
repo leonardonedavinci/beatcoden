@@ -94,7 +94,7 @@ try {
     "The second tab should share the same browser identity");
   await page.send("Page.bringToFront");
   assert.ok(await page.evaluate("Boolean(document.querySelector('header .rail-right #online-count'))"));
-  for (const width of [481, 540, 720]) {
+  for (const width of [360, 390, 481, 540, 720]) {
     await page.send("Emulation.setDeviceMetricsOverride", {width, height: 700, deviceScaleFactor: 1, mobile: false});
     const header = await page.evaluate(`(() => {
       const logo = document.querySelector(".brand-logo").getBoundingClientRect();
@@ -799,6 +799,10 @@ try {
   await page.send("Fetch.continueRequest", {requestId: retry.requestId});
   await until(() => page.evaluate("currentAnalysis?.language === 'sql'"), "Retry did not load SQL notes");
   assert.equal(await page.evaluate(shared), withoutAnalysis);
+  await until(() => page.evaluate("/^[1-9][0-9,]*$/.test(document.querySelector('#track-count').textContent)"),
+    "The header should show how many tracks were generated");
+  assert.ok(await page.evaluate("Boolean(document.querySelector('header .live-stats #track-count + *, header .live-stats .track-count + .online-count'))"),
+    "Tracks should sit to the left of Online");
 } finally {
   socket.close();
 }
