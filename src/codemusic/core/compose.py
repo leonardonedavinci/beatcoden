@@ -367,6 +367,10 @@ def bars_for(nonblank_lines: int, bpm: int = 125) -> int:
     return 4
 
 
+# A single bar of drums, bass and pad gets the groove going; the code's melody starts in bar 2.
+_INTRO = Bar("intro", kick=True, hat=2, perc=True, fill=True, bass=True, cutoff=1, pad=0.35)
+
+
 def arrange(bars: int) -> tuple[Bar, ...]:
     if bars <= 5:
         return tuple(
@@ -389,21 +393,8 @@ def arrange(bars: int) -> tuple[Bar, ...]:
         )
 
     if bars == 8:
-        out: list[Bar] = []
-        for i in range(2):
-            out.append(
-                Bar(
-                    "intro",
-                    kick=True,
-                    hat=1 if i == 0 else 2,
-                    perc=i == 1,
-                    fill=i == 1,
-                    bass=True,
-                    cutoff=(1, 2)[i],
-                    pad=0.35,
-                )
-            )
-        for i in range(2):
+        out: list[Bar] = [_INTRO]
+        for i in range(3):
             out.append(
                 Bar(
                     "main",
@@ -412,7 +403,7 @@ def arrange(bars: int) -> tuple[Bar, ...]:
                     clap=True,
                     crash=i == 0,
                     bass=True,
-                    cutoff=(3, 3)[i],
+                    cutoff=(2, 3, 3)[i],
                     lead=True,
                     pad=0.45,
                 )
@@ -438,25 +429,9 @@ def arrange(bars: int) -> tuple[Bar, ...]:
         return tuple(out)
 
     if bars in (16, 24):
-        main_len = 4 if bars == 16 else 8
+        main_len = 7 if bars == 16 else 11
         drop_len = 4 if bars == 16 else 8
-        out = []
-        for i in range(4):
-            if i < 2:
-                out.append(Bar("intro", kick=True, hat=1, pad=0.3))
-            else:
-                out.append(
-                    Bar(
-                        "intro",
-                        kick=True,
-                        hat=2,
-                        perc=True,
-                        fill=i == 3,
-                        bass=True,
-                        cutoff=(1, 2)[i - 2],
-                        pad=0.4,
-                    )
-                )
+        out = [_INTRO]
         for i in range(main_len):
             later = i >= main_len // 2
             out.append(
@@ -470,7 +445,7 @@ def arrange(bars: int) -> tuple[Bar, ...]:
                     fill=i == main_len - 1,
                     crash=i == 0,
                     bass=True,
-                    cutoff=_CUTOFF_MAIN[i],
+                    cutoff=_CUTOFF_MAIN[i % len(_CUTOFF_MAIN)],
                     lead=True,
                     pad=0.55 if later else 0.3,
                 )
@@ -514,19 +489,8 @@ def arrange(bars: int) -> tuple[Bar, ...]:
     for index in range(bars):
         block, i = divmod(index, BLOCK)
         fill = i == BLOCK - 1
-        if block == 0:
-            bar = Bar("intro", kick=True, hat=1, fill=fill, pad=0.3)
-            if i >= 4:
-                bar = Bar(
-                    "intro",
-                    kick=True,
-                    hat=2,
-                    perc=True,
-                    fill=fill,
-                    bass=True,
-                    cutoff=(0, 1, 1, 2)[i - 4],
-                    pad=0.4,
-                )
+        if index == 0:
+            bar = _INTRO
         elif block < breakdown:
             later = block > 1
             bar = Bar(
@@ -537,7 +501,7 @@ def arrange(bars: int) -> tuple[Bar, ...]:
                 clap=True,
                 perc=later,
                 fill=fill,
-                crash=block == 1 and i == 0,
+                crash=index == 1,
                 bass=True,
                 cutoff=_CUTOFF_MAIN[i],
                 lead=True,

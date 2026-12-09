@@ -4,7 +4,7 @@ from importlib.util import find_spec
 import pytest
 
 from codemusic.core.analyze import BLANK, analyze_text
-from codemusic.core.compose import Bar
+from codemusic.core.compose import Bar, arrange
 
 
 @pytest.fixture
@@ -215,3 +215,19 @@ def test_different_languages_pick_distinct_genres_and_build_timeline(compose):
     assert breakdown["sections"]
     assert breakdown["timeline"]
     assert breakdown["quality"]["reasons"]
+
+
+@pytest.mark.parametrize("bars", [8, 16, 24, 32, 40])
+def test_long_tracks_have_one_bar_intro_and_the_melody_starts_in_bar_two(bars):
+    layout = arrange(bars)
+
+    assert len(layout) == bars
+    assert [bar.section for bar in layout].count("intro") == 1
+    assert layout[0].section == "intro" and not layout[0].lead
+    assert layout[1].section == "main" and layout[1].lead and layout[1].crash
+    assert arrange(bars) == layout
+
+
+@pytest.mark.parametrize("bars", [4, 5])
+def test_short_tracks_have_no_intro(bars):
+    assert all(bar.section == "main" and bar.lead for bar in arrange(bars))
