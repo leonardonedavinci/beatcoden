@@ -57,6 +57,15 @@ def test_header_links_to_github(client):
     assert 'rel="noopener noreferrer"' in text
 
 
+def test_header_links_to_the_vscode_extension(client):
+    text = client.get("/").text
+
+    marketplace = "https://marketplace.visualstudio.com/items?itemName=leonardonedavinci.beatcoden"
+    assert f'class="keycap vscode-link" href="{marketplace}"' in text
+    order = [text.index(f'class="keycap {name}-link"') for name in ("github", "vscode", "donate")]
+    assert order == sorted(order)
+
+
 def test_donate_links_stay_hidden_without_a_url(client):
     text = client.get("/").text
 

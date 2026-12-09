@@ -141,6 +141,11 @@ try {
     const link = document.querySelector('header .github-link');
     return [link.href, link.target, link.rel, link.getBoundingClientRect().width > 0];
   })()`), ["https://github.com/leonardonedavinci/beatcoden", "_blank", "noopener noreferrer", true]);
+  assert.deepEqual(await page.evaluate(`(() => {
+    const link = document.querySelector('header .vscode-link');
+    return [link.href, link.target, link.rel, link.getBoundingClientRect().width > 0];
+  })()`), ["https://marketplace.visualstudio.com/items?itemName=leonardonedavinci.beatcoden",
+    "_blank", "noopener noreferrer", true]);
   // The GitHub import row opens and closes from the toolbar (URL handling: github_import.mjs).
   const githubRow = "[document.querySelector('#github-import').hidden, document.querySelector('#btn-github').getAttribute('aria-expanded')]";
   assert.deepEqual(await page.evaluate(githubRow), [true, "false"]);
