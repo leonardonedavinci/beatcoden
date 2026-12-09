@@ -3,6 +3,7 @@
 Link previews (Open Graph, X cards) need absolute image URLs, so the page carries the
 ``__PUBLIC_ORIGIN__`` placeholder and this route fills it in for each request. The
 optional donate links point at ``CODEMUSIC_DONATE_URL``; without it they stay hidden.
+Local files are linked with their content hash, so a deploy never meets a stale cache.
 """
 
 import os
@@ -12,6 +13,8 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
+
+from codemusic.api.assets import AssetVersions
 
 ORIGIN_PLACEHOLDER = "__PUBLIC_ORIGIN__"
 PUBLIC_ORIGIN_ENV = "CODEMUSIC_PUBLIC_ORIGIN"
@@ -34,7 +37,7 @@ def donate_url() -> str | None:
     return value if parts.scheme == "https" and parts.netloc else None
 
 
-def page_router(static_dir: Path) -> APIRouter:
+def page_router(static_dir: Path, versions: AssetVersions) -> APIRouter:
     router = APIRouter()
     index_path = static_dir / "index.html"
 
@@ -42,7 +45,7 @@ def page_router(static_dir: Path) -> APIRouter:
     @router.get("/index.html", include_in_schema=False)
     async def studio_page(request: Request) -> HTMLResponse:
         # Read on each request so edits show up under --reload; the file is small.
-        page = index_path.read_text(encoding="utf-8")
+        page = versions.link(index_path.read_text(encoding="utf-8"))
         origin = escape(public_origin(request), quote=True)
         page = page.replace(ORIGIN_PLACEHOLDER, origin)
         donate = donate_url()

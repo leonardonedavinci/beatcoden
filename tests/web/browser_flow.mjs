@@ -113,19 +113,30 @@ try {
     .some(token => token.textContent === 'function')`), "Starter JavaScript should be colored before generation");
   assert.equal(await other.evaluate(value), starter);
   assert.equal(await page.evaluate(hidden), true);
-  assert.deepEqual(await page.evaluate(`(async () => {
+  // Local files are linked with their content hash, so a new deploy never meets a stale cache.
+  const contentHash = /\?v=[0-9a-f]{12}$/;
+  const brand = await page.evaluate(`(async () => {
     const logo = document.querySelector("h1 img");
     await logo.decode();
     return [logo.alt, logo.getAttribute("src"), document.querySelector('link[rel="icon"]').href];
-  })()`), ["beatcoden", "/beatcoden-logo.svg", `${origin}/beatcoden-icon.svg`]);
+  })()`);
+  assert.ok(brand.slice(1).every((url) => contentHash.test(url)), `Unversioned brand files: ${brand}`);
+  assert.deepEqual(brand.map((value) => value.replace(contentHash, "")),
+    ["beatcoden", "/beatcoden-logo.svg", `${origin}/beatcoden-icon.svg`]);
   // Link previews carry absolute URLs for this origin, and the header links to GitHub.
-  assert.deepEqual(await page.evaluate(`[
+  const preview = await page.evaluate(`[
     document.querySelector('meta[property="og:image"]').content,
     document.querySelector('meta[property="og:url"]').content,
     document.querySelector('meta[name="twitter:image"]').content,
     document.documentElement.outerHTML.includes('__PUBLIC_ORIGIN__'),
-  ]`), [`${origin}/og.png`, `${origin}/`, `${origin}/og.png`, false]);
-  assert.equal(await page.evaluate(`fetch("/og.png").then(r => r.ok && r.headers.get("content-type"))`), "image/png");
+  ]`);
+  assert.ok(contentHash.test(preview[0]) && preview[2] === preview[0], `Link preview image: ${preview}`);
+  assert.deepEqual(preview.map((value) => typeof value === "string" ? value.replace(contentHash, "") : value),
+    [`${origin}/og.png`, `${origin}/`, `${origin}/og.png`, false]);
+  assert.equal(await page.evaluate(`fetch(${JSON.stringify(preview[0])}).then(r => r.ok && r.headers.get("content-type"))`), "image/png");
+  assert.deepEqual(await page.evaluate(`[...document.scripts].filter((script) => script.src)
+    .map((script) => new URL(script.src).pathname + " " + /^\\?v=[0-9a-f]{12}$/.test(new URL(script.src).search))`),
+    ["/prism-1.30.0.min.js true", "/syntax.js true", "/examples.js true"]);
   assert.deepEqual(await page.evaluate(`(() => {
     const link = document.querySelector('header .github-link');
     return [link.href, link.target, link.rel, link.getBoundingClientRect().width > 0];

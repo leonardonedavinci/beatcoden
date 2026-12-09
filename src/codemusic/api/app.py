@@ -3,9 +3,9 @@
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 
 from codemusic import __version__
+from codemusic.api.assets import AssetVersions, VersionedStaticFiles
 from codemusic.api.errors import register_error_handlers
 from codemusic.api.page import page_router
 from codemusic.api.presence import Presence
@@ -27,10 +27,12 @@ def create_app() -> FastAPI:
 
     app.include_router(tracks_router)
     app.include_router(presence_router)
-    app.include_router(page_router(STATIC_DIR))
+    versions = AssetVersions(STATIC_DIR)
+    app.include_router(page_router(STATIC_DIR, versions))
 
     # Mounted last: a mount at "/" would shadow any route registered after it.
-    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="web")
+    static = VersionedStaticFiles(versions=versions, directory=STATIC_DIR, html=True)
+    app.mount("/", static, name="web")
     return app
 
 

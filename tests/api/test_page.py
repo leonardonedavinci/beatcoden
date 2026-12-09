@@ -19,7 +19,7 @@ def test_page_fills_link_preview_origin_from_request(client, path):
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
     assert ORIGIN_PLACEHOLDER not in response.text
-    assert '<meta property="og:image" content="http://testserver/og.png">' in response.text
+    assert '<meta property="og:image" content="http://testserver/og.png?v=' in response.text
     assert '<meta name="twitter:card" content="summary_large_image">' in response.text
 
 
@@ -29,7 +29,7 @@ def test_page_prefers_configured_public_origin(client, monkeypatch):
     text = client.get("/").text
 
     assert '<meta property="og:url" content="https://music.example/">' in text
-    assert '<meta property="og:image" content="https://music.example/og.png">' in text
+    assert '<meta property="og:image" content="https://music.example/og.png?v=' in text
 
 
 def test_page_escapes_request_derived_origin(client):
