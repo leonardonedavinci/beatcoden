@@ -80,6 +80,9 @@ GENRE_PROFILES: dict[str, tuple[str, str, int, int, tuple[int, int, int, int, in
     # 8-bit Chiptune / Demoscene
     "asm": ("8-bit Chiptune / Demoscene", "chiptune", 132, 10, (4, 2, 2, 3, 0, 0)),
     "cobol": ("8-bit Mainframe Chiptune", "chiptune", 126, 8, (4, 1, 3, 1, 1, 0)),
+    # ABAP took its shape with SAP R/3 in 1992, the years Frankfurt producers (Snap!,
+    # Culture Beat) sent Eurodance up the charts: four on the floor, minor keys, 130+ BPM.
+    "abap": ("90s Eurodance", "house", 130, 8, (5, 0, 2, 2, 0, 0)),
     # Berlin School Ambient / Glacial Synth
     "sql": ("Berlin School Ambient / Data Arp", "ambient", 98, 10, (2, 0, 3, 0, 1, 4)),
     "r": ("Generative Ambient Arp", "ambient", 96, 10, (2, 0, 3, 0, 1, 4)),
@@ -165,6 +168,8 @@ LANGUAGE_GROOVES = {
     "php": ("XoXoXoXoXoXoXoXo", "Xo-oXo-oXo-oXo-o"),
     "swift": ("X---O--x-X--O---", "X--o--X--O--x-o-"),
     "perl": ("X--xs-X--oXs--x-", "X-xs--Xo-Xs-x---"),
+    # Offbeat octave bass, the Eurodance bounce.
+    "abap": ("-x-o-x-o-x-o-x-o", "-X-o-x-oXo-o-x-o"),
 }
 
 HATS = (

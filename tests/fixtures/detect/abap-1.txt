@@ -1,0 +1,21 @@
+REPORT zsales_by_region.
+
+TYPES: BEGIN OF ty_total,
+         region TYPE string,
+         amount TYPE p LENGTH 15 DECIMALS 2,
+       END OF ty_total.
+
+DATA lt_totals TYPE STANDARD TABLE OF ty_total WITH EMPTY KEY.
+
+SELECT region, SUM( amount ) AS amount
+  FROM zsales
+  WHERE fiscal_year = @sy-datum(4)
+  GROUP BY region
+  INTO TABLE @lt_totals.
+
+" Biggest regions first
+SORT lt_totals BY amount DESCENDING.
+
+LOOP AT lt_totals INTO DATA(ls_total).
+  WRITE: / ls_total-region, ls_total-amount.
+ENDLOOP.

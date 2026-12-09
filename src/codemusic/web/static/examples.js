@@ -497,6 +497,30 @@ echo setDuration($set);`},
     print *, beat, real(beat - 1) * seconds
   end do
 end program beat_duration`},
+  abap: {language: "abap", title: "Go-live rave", source: `REPORT zgo_live_rave.
+
+" The release weekend set, slowest first
+TYPES: BEGIN OF ty_track,
+         title TYPE string,
+         bpm   TYPE i,
+       END OF ty_track.
+
+DATA lt_set TYPE STANDARD TABLE OF ty_track WITH EMPTY KEY.
+
+lt_set = VALUE #(
+  ( title = 'Batch Job Fever' bpm = 132 )
+  ( title = 'Ledger of Love'  bpm = 134 )
+  ( title = 'Go-Live Anthem'  bpm = 136 ) ).
+
+SORT lt_set BY bpm ASCENDING.
+
+LOOP AT lt_set INTO DATA(ls_track).
+  IF ls_track-bpm > 135.
+    WRITE: / ls_track-title, 'peak time'.
+  ELSE.
+    WRITE: / ls_track-title, ls_track-bpm.
+  ENDIF.
+ENDLOOP.`},
   cobol: {language: "cobol", title: "Track counter", source: `       IDENTIFICATION DIVISION.
        PROGRAM-ID. TRACK-COUNTER.
        DATA DIVISION.

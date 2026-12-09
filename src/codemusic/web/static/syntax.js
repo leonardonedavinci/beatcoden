@@ -1,9 +1,24 @@
 // Render each line separately so both the editor and the note timeline can
 // address source lines. Tokenize the whole document for multiline constructs.
+
+// The bundled Prism has no ABAP grammar: a compact one for comments, strings and keywords.
+if (window.Prism && !Prism.languages.abap) {
+  Prism.languages.abap = {
+    "comment-line": {pattern: /^\*.*/m, alias: "comment", greedy: true},
+    string: {pattern: /'(?:''|[^'\r\n])*'|`(?:``|[^`\r\n])*`|\|(?:\\.|[^\\|\r\n])*\|/, greedy: true},
+    comment: {pattern: /".*/, greedy: true},
+    keyword: /\b(?:REPORT|PROGRAM|DATA|TYPES?|BEGIN|END|OF|CONSTANTS|FIELD-SYMBOLS|CLASS|DEFINITION|IMPLEMENTATION|PUBLIC|PRIVATE|PROTECTED|SECTION|METHODS?|ENDMETHOD|ENDCLASS|FORM|ENDFORM|PERFORM|FUNCTION|ENDFUNCTION|CALL|IF|ELSEIF|ELSE|ENDIF|CASE|WHEN|OTHERS|ENDCASE|LOOP|AT|ENDLOOP|DO|TIMES|ENDDO|WHILE|ENDWHILE|TRY|CATCH|CLEANUP|ENDTRY|RAISE|EXCEPTION|SELECT|SINGLE|FROM|WHERE|INTO|TABLE|ENDSELECT|UP|TO|ROWS|ORDER|GROUP|BY|APPEND|INSERT|MODIFY|DELETE|READ|WITH|KEY|SORT|ASCENDING|DESCENDING|WRITE|RETURN|EXIT|CONTINUE|CHECK|NEW|VALUE|REF|IMPORTING|EXPORTING|CHANGING|RETURNING|RAISING|STANDARD|SORTED|HASHED|EMPTY|LENGTH|DECIMALS|IS|INITIAL|NOT|AND|OR|EQ|NE|LT|GT|LE|GE|IN|ME|PARAMETERS|CLEAR|FREE|MOVE|CONCATENATE|SPLIT|CONDENSE|LINES)\b/i,
+    number: /\b\d+\b/,
+    operator: /->|=>|[-+*/=<>]|\b(?:MOD|DIV)\b/i,
+    punctuation: /[.,:()[\]{}@~#]/,
+  };
+}
+
 const sourceSyntax = (() => {
   const grammars = {asm: "nasm", html: "markup", dockerfile: "docker"};
   const signatures = [
     ["php", /<\?php\b/],
+    ["abap", /^\s*REPORT\s+\w+\s*\.|\bEND(?:LOOP|METHOD|CLASS|FORM|IF|DO|CASE|TRY|SELECT)\s*\.|\bLOOP\s+AT\s+\w+|\bDATA\s*\(\s*\w+\s*\)/im],
     ["bash", /^#!.*\b(?:bash|sh|zsh)\b|^\s*(?:echo|fi|esac)\b/m],
     ["dockerfile", /^(?:\s*(?:#|ARG\b)[^\n]*\n)*\s*FROM\s+\S+/],
     ["html", /^\s*<(?:!doctype|html|div|section|svg)\b/i],

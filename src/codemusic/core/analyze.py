@@ -45,6 +45,16 @@ DEFINITIONS = frozenset(
     """.split()
 )
 
+# ABAP closes every block with its own END-word and declares methods and forms by name.
+# These apply to ABAP only, so other languages keep exactly the notes they had.
+ABAP_KEYWORDS = KEYWORDS | frozenset(
+    """
+    method form perform elseif when endif endloop enddo endwhile endcase endtry endselect
+    endmethod endform endclass endfunction report
+    """.split()
+)
+ABAP_DEFINITIONS = DEFINITIONS | frozenset(("method", "form"))
+
 SYMBOLS = frozenset("{}[]()<>=+-*/%&|^!~?:;.,@#$\\")
 
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -169,12 +179,18 @@ def _indent_unit(indents: Sequence[int]) -> int:
     return max((2, 3, 4, 8), key=lambda unit: (sum(n % unit == 0 for n in widths), unit))
 
 
-def _kinds(stripped_lines: Sequence[str]) -> list[str]:
+def _kinds(stripped_lines: Sequence[str], language: str = "") -> list[str]:
+    abap = language == "abap"
+    keywords = ABAP_KEYWORDS if abap else KEYWORDS
     kinds = []
     closing = None  # set while inside a block comment
     for text in stripped_lines:
         if not text:
             kinds.append(BLANK)
+            continue
+        # ABAP comments: a star in the first column or a line that starts with a double quote.
+        if abap and text.startswith(("*", '"')):
+            kinds.append(COMMENT)
             continue
         if closing is not None:
             kinds.append(COMMENT)
@@ -189,13 +205,15 @@ def _kinds(stripped_lines: Sequence[str]) -> list[str]:
             kinds.append(COMMENT)
         else:
             word = _FIRST_WORD.match(text)
-            is_keyword = word is not None and word.group(1).lower() in KEYWORDS
+            is_keyword = word is not None and word.group(1).lower() in keywords
             kinds.append(KEYWORD if is_keyword else CODE)
     return kinds
 
 
-def _syntax_errors(code_texts: Sequence[str]) -> tuple[int, int]:
+def _syntax_errors(code_texts: Sequence[str], language: str = "") -> tuple[int, int]:
     """Count unbalanced brackets and unclosed double quotes across code lines."""
+    # In ABAP a double quote starts a comment; strings use single quotes, backticks and |...|.
+    abap = language == "abap"
     stack: list[str] = []
     bracket_errors = 0
     unclosed_quotes = 0
@@ -220,6 +238,8 @@ def _syntax_errors(code_texts: Sequence[str]) -> tuple[int, int]:
                     in_quote = None
                 i += 1
                 continue
+            if abap and ch == '"':
+                break
             if ch == "#" or (ch == "/" and i + 1 < n and text[i + 1] == "/"):
                 break
             if ch == '"':
@@ -375,7 +395,8 @@ def _evaluate_quality(
 
     # 4. Syntax chaos: tree-sitter AST errors + unbalanced brackets/quotes + gibberish.
     bracket_errors, unclosed_quotes = (
-        _syntax_errors(code_texts) if ast_summary.parser == "heuristic" else (0, 0)
+        _syntax_errors(code_texts, ast_summary.language)
+        if ast_summary.parser == "heuristic" else (0, 0)
     )
     ast_err_part = min(0.35, 0.16 * ast_summary.error_count)
     bracket_part = min(0.35, 0.12 * bracket_errors + 0.10 * unclosed_quotes)
@@ -525,7 +546,7 @@ def analyze_text(
         spaces.append(lead.count(" "))
     unit = _indent_unit([n for n, s in zip(spaces, stripped, strict=True) if s])
 
-    kinds = _kinds(stripped)
+    kinds = _kinds(stripped, language)
     dup_counts = Counter(
         s for s, k in zip(stripped, kinds, strict=True) if k in (CODE, KEYWORD) and s
     )
@@ -535,7 +556,8 @@ def analyze_text(
     for text_, quality_text, kind, tab, space, ast_info in zip(
         stripped, quality_lines, kinds, tabs, spaces, ast_summary.per_line, strict=True
     ):
-        if kind == KEYWORD and _FIRST_WORD.match(text_).group(1).lower() in DEFINITIONS:
+        definition_words = ABAP_DEFINITIONS if language == "abap" else DEFINITIONS
+        if kind == KEYWORD and _FIRST_WORD.match(text_).group(1).lower() in definition_words:
             definitions += 1
         elif ast_info.role == "definition":
             definitions += 1

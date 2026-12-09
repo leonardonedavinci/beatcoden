@@ -12,7 +12,7 @@
 [![CI](https://github.com/leonardonedavinci/beatcoden/actions/workflows/ci.yml/badge.svg)](https://github.com/leonardonedavinci/beatcoden/actions/workflows/ci.yml)
 [![License: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)
-![Languages: 41 + plain text](https://img.shields.io/badge/languages-41%20%2B%20plain%20text-orange.svg)
+![Languages: 42 + plain text](https://img.shields.io/badge/languages-42%20%2B%20plain%20text-orange.svg)
 
 [English](README.md) · **Українська**
 
@@ -54,7 +54,7 @@
 
 ## Мови й жанри
 
-41 мова і звичайний текст, згруповані за настроєм. Обери мову сам або дай студії визначити її.
+42 мови і звичайний текст, згруповані за настроєм. Обери мову сам або дай студії визначити її.
 
 <table>
 <tr><th colspan="4" align="left">🌙 Чіл і ембієнт</th></tr>
@@ -68,6 +68,7 @@
 <tr><td><img src="https://cdn.simpleicons.org/react/FF7536" width="14" height="14" alt=""> TSX</td><td>Melodic Techno</td><td><img src="https://cdn.simpleicons.org/go/FF7536" width="14" height="14" alt=""> Go</td><td>Minimal Techno</td></tr>
 <tr><td><img src="https://cdn.simpleicons.org/php/FF7536" width="14" height="14" alt=""> PHP</td><td>Italo-Disco</td><td><img src="https://cdn.simpleicons.org/css/FF7536" width="14" height="14" alt=""> CSS</td><td>Nu-Disco / Synth-Pop</td></tr>
 <tr><td><img src="https://cdn.simpleicons.org/sass/FF7536" width="14" height="14" alt=""> SCSS</td><td>Nu-Disco / Synthwave</td><td>Plain text</td><td>Melodic Techno</td></tr>
+<tr><td><img src="https://cdn.simpleicons.org/sap/FF7536" width="14" height="14" alt=""> ABAP</td><td>90s Eurodance</td><td></td><td></td></tr>
 <tr><th colspan="4" align="left">🌆 Синтвейв і дарксинт</th></tr>
 <tr><td><img src="https://cdn.simpleicons.org/rust/FF7536" width="14" height="14" alt=""> Rust</td><td>Cyberpunk DarkSynth</td><td><img src="https://cdn.simpleicons.org/dotnet/FF7536" width="14" height="14" alt=""> C#</td><td>Outrun Synthwave</td></tr>
 <tr><td><img src="https://cdn.simpleicons.org/lua/FF7536" width="14" height="14" alt=""> Lua</td><td>16-bit Synthwave</td><td><img src="https://cdn.simpleicons.org/solidity/FF7536" width="14" height="14" alt=""> Solidity</td><td>Crypto DarkSynth</td></tr>

@@ -206,3 +206,24 @@ def test_tree_sitter_detects_languages_cognitive_complexity_and_ast_errors(analy
     deep_expr = b"x = " + b"(" * 1200 + b"1" + b")" * 1200 + b"\n"
     deep_res = analyze(deep_expr, language_hint="python")
     assert len(deep_res.lines) == 1
+
+
+def test_abap_uses_line_analysis_and_its_own_comment_marks(analyze):
+    source = (
+        b"REPORT zhello.\n"
+        b"* A star in the first column is a comment\n"
+        b'" So is a line that starts with a double quote\n'
+        b"WRITE / 'Hello'. \" and a trailing double quote\n"
+    )
+    result = analyze(source)
+    assert result.language == "abap"
+    assert result.parser == "heuristic"
+    assert [line.kind for line in result.lines] == ["keyword", "comment", "comment", "code"]
+    assert result.quality.syntax_errors == 0
+
+
+def test_abap_keywords_do_not_change_other_languages(analyze):
+    python = analyze(b"method = 1\nform = 2\n", language_hint="python")
+    abap = analyze(b"METHOD run.\nENDMETHOD.\n", language_hint="abap")
+    assert [line.kind for line in python.lines] == ["code", "code"]
+    assert [line.kind for line in abap.lines] == ["keyword", "keyword"]

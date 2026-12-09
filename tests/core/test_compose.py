@@ -231,3 +231,13 @@ def test_long_tracks_have_one_bar_intro_and_the_melody_starts_in_bar_two(bars):
 @pytest.mark.parametrize("bars", [4, 5])
 def test_short_tracks_have_no_intro(bars):
     assert all(bar.section == "main" and bar.lead for bar in arrange(bars))
+
+
+def test_abap_plays_eurodance_with_an_offbeat_bass(compose):
+    from codemusic.core.compose import LANGUAGE_GROOVES
+
+    source = b"REPORT zdance.\nLOOP AT lt_beats INTO DATA(ls_beat).\nENDLOOP.\n"
+    song = compose(analyze_text(source))
+    assert song.genre == "90s Eurodance" and song.kit == "house"
+    assert 130 <= song.bpm <= 138
+    assert all(groove.startswith("-") for groove in LANGUAGE_GROOVES["abap"])

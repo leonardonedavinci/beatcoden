@@ -52,6 +52,7 @@ SUPPORTED_LANGUAGES = (
     "asm",
     "fortran",
     "cobol",
+    "abap",
     "sql",
     "bash",
     "powershell",
@@ -69,7 +70,8 @@ SUPPORTED_LANGUAGES = (
 )
 
 # Exact grammar names verified against the pack manifest. COBOL uses line analysis
-# because its native parser can stall on incomplete source.
+# because its native parser can stall on incomplete source. The pack has no ABAP grammar,
+# so ABAP uses line analysis too.
 _TS_PARSER_MAP = {
     "python": "python",
     "javascript": "javascript",
@@ -160,6 +162,7 @@ _EXT_MAP = {
     ".for": "fortran",
     ".cob": "cobol",
     ".cbl": "cobol",
+    ".abap": "abap",
     ".sql": "sql",
     ".sh": "bash",
     ".bash": "bash",
@@ -216,6 +219,7 @@ _PYGMENTS_ALIAS_MAP = {
     "gas": "asm",
     "fortran": "fortran",
     "cobol": "cobol",
+    "abap": "abap",
     "sql": "sql",
     "bash": "bash",
     "sh": "bash",
@@ -834,6 +838,22 @@ def detect_language(
         text,
     ):
         scores["cobol"] += 8
+
+    # ABAP: every block closes with an END-word and a period, and ABAP SQL looks like SQL.
+    if re.search(r"^\s*REPORT\s+\w+\s*\.|^\s*CLASS\s+\w+\s+(?:DEFINITION|IMPLEMENTATION)\b",
+                 text, re.M | re.I):
+        scores["abap"] += 9
+    if re.search(
+        r"\bEND(?:LOOP|METHOD|CLASS|FORM|SELECT|IF|DO|CASE|WHILE|TRY|FUNCTION)\s*\.", text, re.I
+    ):
+        scores["abap"] += 8
+    if re.search(
+        r"\bTYPE\s+(?:REF\s+TO|TABLE\s+OF|STANDARD\s+TABLE)\b|\bLOOP\s+AT\s+\w+"
+        r"|\bDATA\s*\(\s*\w+\s*\)|^\s*DATA\s*:?\s+\w+\s+TYPE\b|\bINTO\s+TABLE\s+@",
+        text,
+        re.M | re.I,
+    ):
+        scores["abap"] += 6
 
     # HTML fragments without a doctype
     html_closing = set(

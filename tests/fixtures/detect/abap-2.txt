@@ -1,0 +1,20 @@
+CLASS lcl_playlist DEFINITION.
+  PUBLIC SECTION.
+    METHODS add_track IMPORTING iv_title TYPE string.
+    METHODS count RETURNING VALUE(rv_count) TYPE i.
+  PRIVATE SECTION.
+    DATA mt_titles TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+ENDCLASS.
+
+CLASS lcl_playlist IMPLEMENTATION.
+  METHOD add_track.
+    IF iv_title IS INITIAL.
+      RETURN.
+    ENDIF.
+    APPEND iv_title TO mt_titles.
+  ENDMETHOD.
+
+  METHOD count.
+    rv_count = lines( mt_titles ).
+  ENDMETHOD.
+ENDCLASS.
