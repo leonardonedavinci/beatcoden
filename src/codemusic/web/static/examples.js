@@ -1,49 +1,6 @@
 // Editable source examples for beatcoden.
 const codeExamples = {
   // Featured: full-length tracks with intro, main, breakdown and drop. Listed first.
-  club: {language: "javascript", title: "Club night", featured: true, source: `// Build a club set that rises in tempo and never repeats an artist twice in a row.
-const crate = [
-  { title: "Midnight Shuffle", artist: "Lumen", bpm: 122, energy: 3 },
-  { title: "Velvet Groove", artist: "Orbit", bpm: 124, energy: 4 },
-  { title: "Glass Disco", artist: "Lumen", bpm: 125, energy: 4 },
-  { title: "Paris After Dark", artist: "Mira", bpm: 126, energy: 5 },
-  { title: "Filter Fever", artist: "Orbit", bpm: 127, energy: 5 },
-  { title: "Sunrise Edit", artist: "Mira", bpm: 128, energy: 3 },
-];
-
-function byTempo(a, b) {
-  return a.bpm - b.bpm || b.energy - a.energy;
-}
-
-function pickNext(pool, previous) {
-  const index = pool.findIndex((track) => track.artist !== previous?.artist);
-  return index === -1 ? pool.shift() : pool.splice(index, 1)[0];
-}
-
-export function buildSet(tracks, minutes = 60) {
-  const pool = [...tracks].sort(byTempo);
-  const set = [];
-  let elapsed = 0;
-
-  while (pool.length > 0 && elapsed < minutes) {
-    const track = pickNext(pool, set.at(-1));
-    set.push({ ...track, startsAt: elapsed });
-    elapsed += 6;
-  }
-  return set;
-}
-
-export function describe(set) {
-  return set.map((track) => {
-    const clock = String(track.startsAt).padStart(2, "0");
-    return \`\${clock}:00  \${track.artist} - \${track.title} (\${track.bpm} BPM)\`;
-  });
-}
-
-const tonight = buildSet(crate, 36);
-for (const line of describe(tonight)) {
-  console.log(line);
-}`},
   neon: {language: "csharp", title: "Neon highway", featured: true, source: `using System;
 using System.Collections.Generic;
 
@@ -245,6 +202,31 @@ for index in "\${!stops[@]}"; do
 done
 
 echo "Lights off. See you tomorrow night."`},
+  night: {language: "python", title: "Night drive", source: `ROOTS = (45, 45, 41, 43)
+MOTIF = (0, 7, 12, 3, 10, 7, 5, 3)
+
+def night_drive(bars=8):
+    score = []
+    for bar in range(bars):
+        root = ROOTS[bar % len(ROOTS)]
+        for step in range(16):
+            if step % 4 == 0:
+                score.append((bar, step, "kick", 36))
+            elif step % 4 == 2:
+                score.append((bar, step, "hat", 42))
+
+            if step % 2:
+                index = (step // 2 + bar) % len(MOTIF)
+                pitch = root + MOTIF[index]
+                if bar % 4 == 3 and step >= 11:
+                    pitch += 12
+                score.append((bar, step, "lead", pitch))
+    return score
+
+pattern = night_drive()
+for bar, step, voice, pitch in pattern:
+    if voice == "lead":
+        print(f"{bar}:{step} {pitch}")`},
   clean: {language: "python", title: "Discount calculator", source: `def calculate_discount(prices, member_level):
     # Apply tiered discount to positive item prices
     rates = {"silver": 0.05, "gold": 0.15, "platinum": 0.25}

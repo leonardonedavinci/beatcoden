@@ -1396,7 +1396,7 @@
           <div class="toolbar-actions">
             <select id="load-example" aria-label="Load code example">
               <option value="" disabled>Examples…</option>
-              <option value="starter" selected>Python · Night drive</option>
+              <option value="starter" selected>★ JavaScript · Club night</option>
             </select>
             <input type="file" id="file-picker" hidden>
             <button type="button" class="keycap" id="btn-upload-file" title="Open a file or drop it on the editor">Open file</button>
@@ -1416,31 +1416,49 @@
         <div class="oled-frame">
           <div class="source-layers">
             <pre id="syntax-preview" aria-hidden="true"></pre>
-            <textarea id="source-text" name="source" spellcheck="false" wrap="off">ROOTS = (45, 45, 41, 43)
-MOTIF = (0, 7, 12, 3, 10, 7, 5, 3)
+            <textarea id="source-text" name="source" spellcheck="false" wrap="off">// Build a club set that rises in tempo and never repeats an artist twice in a row.
+const crate = [
+  { title: "Midnight Shuffle", artist: "Lumen", bpm: 122, energy: 3 },
+  { title: "Velvet Groove", artist: "Orbit", bpm: 124, energy: 4 },
+  { title: "Glass Disco", artist: "Lumen", bpm: 125, energy: 4 },
+  { title: "Paris After Dark", artist: "Mira", bpm: 126, energy: 5 },
+  { title: "Filter Fever", artist: "Orbit", bpm: 127, energy: 5 },
+  { title: "Sunrise Edit", artist: "Mira", bpm: 128, energy: 3 },
+];
 
-def night_drive(bars=8):
-    score = []
-    for bar in range(bars):
-        root = ROOTS[bar % len(ROOTS)]
-        for step in range(16):
-            if step % 4 == 0:
-                score.append((bar, step, "kick", 36))
-            elif step % 4 == 2:
-                score.append((bar, step, "hat", 42))
+function byTempo(a, b) {
+  return a.bpm - b.bpm || b.energy - a.energy;
+}
 
-            if step % 2:
-                index = (step // 2 + bar) % len(MOTIF)
-                pitch = root + MOTIF[index]
-                if bar % 4 == 3 and step >= 11:
-                    pitch += 12
-                score.append((bar, step, "lead", pitch))
-    return score
+function pickNext(pool, previous) {
+  const index = pool.findIndex((track) =&gt; track.artist !== previous?.artist);
+  return index === -1 ? pool.shift() : pool.splice(index, 1)[0];
+}
 
-pattern = night_drive()
-for bar, step, voice, pitch in pattern:
-    if voice == "lead":
-        print(f"{bar}:{step} {pitch}")</textarea>
+export function buildSet(tracks, minutes = 60) {
+  const pool = [...tracks].sort(byTempo);
+  const set = [];
+  let elapsed = 0;
+
+  while (pool.length &gt; 0 &amp;&amp; elapsed &lt; minutes) {
+    const track = pickNext(pool, set.at(-1));
+    set.push({ ...track, startsAt: elapsed });
+    elapsed += 6;
+  }
+  return set;
+}
+
+export function describe(set) {
+  return set.map((track) =&gt; {
+    const clock = String(track.startsAt).padStart(2, "0");
+    return `${clock}:00  ${track.artist} - ${track.title} (${track.bpm} BPM)`;
+  });
+}
+
+const tonight = buildSet(crate, 36);
+for (const line of describe(tonight)) {
+  console.log(line);
+}</textarea>
             <div id="code-line-actions" aria-label="Source lines" role="group">
               <div id="code-line-buttons"></div>
               <span id="code-line-keys" hidden>Use the up and down arrow keys to select a source line. Press Enter to play from that line.</span>
@@ -1647,7 +1665,7 @@ for bar, step, voice, pitch in pattern:
     const generationPreview = isBrowser ? document.getElementById("generation-preview") : null;
     const examples = isBrowser ? document.getElementById("load-example") : null;
     const exampleById = isBrowser
-      ? {starter: {language: "python", source: editor.defaultValue}, ...codeExamples}
+      ? {starter: {language: "javascript", source: editor.defaultValue}, ...codeExamples}
       : null;
     const exampleIdBySource = isBrowser
       ? new Map(Object.entries(exampleById).map(([id, example]) => [example.source, id]))
@@ -3308,11 +3326,13 @@ for bar, step, voice, pitch in pattern:
       const entries = Object.entries(codeExamples).map(([id, {language, title, featured}]) => [
         id, `${featured ? "★ " : ""}${languageNames.get(language)} · ${title}`, Boolean(featured)
       ]);
+      // The starter (the editor's default code) is the first featured track.
       const starterOption = examples.querySelector('option[value="starter"]');
-      const rest = entries.filter(([, , featured]) => !featured);
-      if (starterOption) rest.push(["starter", starterOption.textContent, false]);
+      const featured = entries.filter(([, , isFeatured]) => isFeatured);
+      if (starterOption) featured.unshift(["starter", starterOption.textContent, true]);
+      const rest = entries.filter(([, , isFeatured]) => !isFeatured);
       rest.sort((a, b) => a[1].localeCompare(b[1]));
-      for (const [id, label] of [...entries.filter(([, , featured]) => featured), ...rest]) {
+      for (const [id, label] of [...featured, ...rest]) {
         examples.add(id === "starter" && starterOption ? starterOption : new Option(label, id));
       }
 

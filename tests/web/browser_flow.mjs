@@ -110,7 +110,7 @@ try {
     ["generate-track"]);
   assert.equal(await page.evaluate("document.querySelector('#syntax-preview').textContent"), starter);
   assert.ok(await page.evaluate(`[...document.querySelectorAll('#syntax-preview .keyword')]
-    .some(token => token.textContent === 'def')`), "Starter Python should be colored before generation");
+    .some(token => token.textContent === 'function')`), "Starter JavaScript should be colored before generation");
   assert.equal(await other.evaluate(value), starter);
   assert.equal(await page.evaluate(hidden), true);
   assert.deepEqual(await page.evaluate(`(async () => {
@@ -430,8 +430,12 @@ try {
   await until(() => page.evaluate("!player.paused"), "Enter on the timeline did not play the selected note");
   await page.evaluate("player.pause()");
   assert.equal(await page.evaluate("codeLineActions.getBoundingClientRect().width"), gutterWidth);
-  assert.ok(await page.evaluate("Boolean(codeLineButtons.querySelector('.complex, .fault'))"),
-    "Analysis markers must appear in the numbered editor gutter");
+  // Gutter markers follow the analysis exactly: complex or faulty lines are marked, clean lines are not.
+  assert.ok(await page.evaluate(`(() => {
+    const expected = currentAnalysis.lines.filter(meta => meta.error || meta.heat >= 0.2).map(meta => meta.line);
+    const marked = [...codeLineButtons.querySelectorAll('.complex, .fault')].map(row => Number(row.textContent));
+    return JSON.stringify(expected.sort((a, b) => a - b)) === JSON.stringify(marked.sort((a, b) => a - b));
+  })()`), "Analysis markers in the numbered editor gutter must match the analysis");
   const codeLine = await page.evaluate(`(() => {
     const note = currentAnalysis.timeline.find(event => event.time_s > 0 && event.line > 2);
     const button = document.querySelector('#code-line-actions button[data-line="' + note.line + '"]');

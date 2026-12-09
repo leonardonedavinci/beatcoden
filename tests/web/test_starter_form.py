@@ -1,4 +1,5 @@
 import re
+from html import unescape
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -17,7 +18,8 @@ def test_starter_form_serves_the_exact_editable_example():
     assert field is not None, "Starter textarea is missing"
     assert 'id="source-text"' in field[1]
     assert "readonly" not in field[1] and "disabled" not in field[1]
-    normalized_text = field[2].replace("\r\n", "\n").replace("\r", "\n")
+    # The browser decodes character references in the textarea, e.g. &gt; in "=>".
+    normalized_text = unescape(field[2]).replace("\r\n", "\n").replace("\r", "\n")
     assert normalized_text == starter
     assert '<label for="source-text">' in html
     assert '<button type="submit"' in html
