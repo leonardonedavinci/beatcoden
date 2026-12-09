@@ -2449,8 +2449,10 @@ for (const line of describe(tonight)) {
       return blob;
     }
 
-    // A full server answers at once. Retry with jitter so a crowd becomes a short wait in
-    // line instead of an error; give up after BUSY_WAIT_LIMIT_MS or when the request is aborted.
+    // A full server answers at once with Retry-After: 1. Retry every one to two seconds so a
+    // crowd becomes a short wait in line instead of an error. A short, flat interval keeps freed
+    // slots busy; longer backoff left them idle and doubled the wait in a 10-visitor burst.
+    // Give up after BUSY_WAIT_LIMIT_MS or when the request is aborted.
     const BUSY_WAIT_LIMIT_MS = 90000;
     const busyWaitMessage = "Lots of listeners right now. Waiting for a free slot…";
 
@@ -2471,7 +2473,7 @@ for (const line of describe(tonight)) {
 
     async function fetchAudioWhenFree(path, submission, signal, type, message, onWait) {
       const started = Date.now();
-      for (let attempt = 0; ; attempt++) {
+      for (;;) {
         try {
           return await fetchAudio(path, submission, signal, type, message);
         } catch (error) {
@@ -2479,7 +2481,7 @@ for (const line of describe(tonight)) {
             throw error;
           }
           onWait();
-          await sleep(Math.min(1000 * 1.5 ** attempt, 6000) * (0.5 + Math.random()), signal);
+          await sleep(1000 + Math.random() * 1000, signal);
         }
       }
     }
