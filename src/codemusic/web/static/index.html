@@ -2449,6 +2449,41 @@ for (const line of describe(tonight)) {
       return blob;
     }
 
+    // A full server answers at once. Retry with jitter so a crowd becomes a short wait in
+    // line instead of an error; give up after BUSY_WAIT_LIMIT_MS or when the request is aborted.
+    const BUSY_WAIT_LIMIT_MS = 90000;
+    const busyWaitMessage = "Lots of listeners right now. Waiting for a free slot…";
+
+    function sleep(ms, signal) {
+      return new Promise((resolve, reject) => {
+        if (signal?.aborted) return reject(signal.reason);
+        const onAbort = () => {
+          clearTimeout(timer);
+          reject(signal.reason);
+        };
+        const timer = setTimeout(() => {
+          signal?.removeEventListener("abort", onAbort);
+          resolve();
+        }, ms);
+        signal?.addEventListener("abort", onAbort, {once: true});
+      });
+    }
+
+    async function fetchAudioWhenFree(path, submission, signal, type, message, onWait) {
+      const started = Date.now();
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await fetchAudio(path, submission, signal, type, message);
+        } catch (error) {
+          if (error.code !== "render_capacity_exceeded" || Date.now() - started >= BUSY_WAIT_LIMIT_MS) {
+            throw error;
+          }
+          onWait();
+          await sleep(Math.min(1000 * 1.5 ** attempt, 6000) * (0.5 + Math.random()), signal);
+        }
+      }
+    }
+
     async function fetchAnalysis(submission, signal, message) {
       const response = await postSource("/api/v1/analyze", submission, signal);
       await requireResponse(response, "application/json", message);
@@ -2734,8 +2769,10 @@ for (const line of describe(tonight)) {
         : null;
 
       try {
-        const wav = await fetchAudio("/api/v1/tracks", submission, controller.signal,
-          "audio/wav", failureMessage);
+        const wav = await fetchAudioWhenFree("/api/v1/tracks", submission, controller.signal,
+          "audio/wav", failureMessage, () => {
+            if (activeRequest === request) status.textContent = busyWaitMessage;
+          });
         if (activeRequest === request) {
           if (!matchesCurrentSource(submission)) {
             handleSourceChange();

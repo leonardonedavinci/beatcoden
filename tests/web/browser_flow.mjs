@@ -633,6 +633,26 @@ try {
   assert.match(await page.evaluate(error), /already generating in this browser/);
   assert.equal(await page.evaluate(shared), trackBeforeBusy);
 
+  await page.evaluate(submit);
+  await until(() => page.requests.length, "Crowded request did not start");
+  const [crowded] = page.requests.splice(0, 1);
+  await page.send("Fetch.fulfillRequest", {
+    requestId: crowded.requestId, responseCode: 429,
+    responseHeaders: [{name: "Content-Type", value: "application/json"}, {name: "Retry-After", value: "1"}],
+    body: Buffer.from(JSON.stringify({
+      error: {code: "render_capacity_exceeded"},
+    })).toString("base64"),
+  });
+  await until(() => page.evaluate("document.querySelector('#status').textContent.includes('Waiting for a free slot')"),
+    "A full server should show a wait, not an error");
+  assert.equal(await page.evaluate(error), "");
+  assert.equal(await page.evaluate(enablement), false);
+  const waited = await acceptRequest(page);
+  assert.equal(waited.request.postData, crowded.request.postData);
+  await until(() => page.evaluate(`${enablement} && document.querySelector('#status').textContent === ''`),
+    "The retried generation did not finish");
+  assert.equal(await page.evaluate(error), "");
+
   const clearedTrack = `!${hidden} && !emptyArrangement.hidden && btnTransport.disabled &&
     btnLoop.disabled && midiButton.disabled && shareCardButton.disabled && !player.hasAttribute('src') &&
     !download.hasAttribute('href') && !currentAnalysis && !noteRects.length &&
