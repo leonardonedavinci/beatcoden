@@ -179,29 +179,34 @@ def _indent_unit(indents: Sequence[int]) -> int:
     return max((2, 3, 4, 8), key=lambda unit: (sum(n % unit == 0 for n in widths), unit))
 
 
-def _kinds(stripped_lines: Sequence[str], language: str = "") -> list[str]:
-    abap = language == "abap"
-    keywords = ABAP_KEYWORDS if abap else KEYWORDS
+def _symbol_density(lines: Sequence[str]) -> float:
+    visible = sum(len(s) - s.count(" ") - s.count("\t") for s in lines)
+    symbols = sum(1 for s in lines for ch in s if ch in SYMBOLS)
+    return symbols / visible if visible else 0.0
+
+
+def _kinds(
+    raw_lines: Sequence[str], stripped_lines: Sequence[str], ast: AstSummary
+) -> list[str]:
+    keywords = ABAP_KEYWORDS if ast.language == "abap" else KEYWORDS
     kinds = []
     closing = None  # set while inside a block comment
-    for text in stripped_lines:
+    for raw, text, info in zip(raw_lines, stripped_lines, ast.per_line, strict=True):
         if not text:
             kinds.append(BLANK)
             continue
-        # ABAP comments: a star in the first column or a line that starts with a double quote.
-        if abap and text.startswith(("*", '"')):
-            kinds.append(COMMENT)
-            continue
-        if closing is not None:
-            kinds.append(COMMENT)
-            if closing in text:
-                closing = None
-            continue
-        if text.startswith("/*"):
-            kinds.append(COMMENT)
-            if "*/" not in text[2:]:
-                closing = "*/"
-        elif text.startswith(("#", "//")):
+        if ast.parser == "tree-sitter":
+            comment = info.role == "comment"
+        elif ast.language == "abap":
+            comment = raw.startswith("*") or text.startswith('"')
+        elif ast.language == "cobol":
+            comment = raw[6:7] in ("*", "/") or text.startswith("*>")
+        else:
+            # Keep the generic markers for unclassified snippets.
+            comment = closing is not None or text.startswith(("/*", "#", "//"))
+            if closing or text.startswith("/*"):
+                closing = None if "*/" in text else "*/"
+        if comment:
             kinds.append(COMMENT)
         else:
             word = _FIRST_WORD.match(text)
@@ -210,10 +215,8 @@ def _kinds(stripped_lines: Sequence[str], language: str = "") -> list[str]:
     return kinds
 
 
-def _syntax_errors(code_texts: Sequence[str], language: str = "") -> tuple[int, int]:
+def _syntax_errors(code_texts: Sequence[str], language: str) -> tuple[int, int]:
     """Count unbalanced brackets and unclosed double quotes across code lines."""
-    # In ABAP a double quote starts a comment; strings use single quotes, backticks and |...|.
-    abap = language == "abap"
     stack: list[str] = []
     bracket_errors = 0
     unclosed_quotes = 0
@@ -238,9 +241,8 @@ def _syntax_errors(code_texts: Sequence[str], language: str = "") -> tuple[int, 
                     in_quote = None
                 i += 1
                 continue
-            if abap and ch == '"':
-                break
-            if ch == "#" or (ch == "/" and i + 1 < n and text[i + 1] == "/"):
+            # ABAP's comments and literals have already been masked. Its # is an operand.
+            if language != "abap" and (ch == "#" or text.startswith("//", i)):
                 break
             if ch == '"':
                 in_quote = '"'
@@ -395,18 +397,21 @@ def _evaluate_quality(
 
     # 4. Syntax chaos: tree-sitter AST errors + unbalanced brackets/quotes + gibberish.
     bracket_errors, unclosed_quotes = (
-        _syntax_errors(code_texts, ast_summary.language)
+        _syntax_errors(code_tokens, ast_summary.language)
         if ast_summary.parser == "heuristic" else (0, 0)
     )
     ast_err_part = min(0.35, 0.16 * ast_summary.error_count)
     bracket_part = min(0.35, 0.12 * bracket_errors + 0.10 * unclosed_quotes)
+    if ast_summary.language == "abap":
+        symbol_density = _symbol_density(code_tokens)
     chaos_part = min(0.25, max(0.0, (symbol_density - 0.48) * 1.2))
-    joined_code = "\n".join(code_texts)
+    joined_code = "\n".join(code_tokens)
     if (
         ast_summary.parser == "heuristic"
         and code_texts
         and len(joined_code) >= 12
         and not _CODE_STRUCTURE.search(joined_code)
+        and not (ast_summary.language == "abap" and joined_code.rstrip().endswith("."))
         and not any(line.kind == KEYWORD for line in code_lines)
     ):
         chaos_part += 0.35
@@ -419,7 +424,9 @@ def _evaluate_quality(
         for word in _IDENT.findall(s)
         if word.lower() not in KEYWORDS and word.lower() not in _COMMON_SHORT_IDENTIFIERS
     ]
-    if code_texts and not identifiers:
+    if ast_summary.language == "json":
+        naming_penalty = 0.0
+    elif code_texts and not identifiers:
         naming_penalty = 0.18
     elif identifiers:
         junk_ratio = sum(1 for w in identifiers if _is_junk_name(w)) / len(identifiers)
@@ -546,7 +553,7 @@ def analyze_text(
         spaces.append(lead.count(" "))
     unit = _indent_unit([n for n, s in zip(spaces, stripped, strict=True) if s])
 
-    kinds = _kinds(stripped, language)
+    kinds = _kinds(raw_lines, stripped, ast_summary)
     dup_counts = Counter(
         s for s, k in zip(stripped, kinds, strict=True) if k in (CODE, KEYWORD) and s
     )
@@ -583,9 +590,7 @@ def analyze_text(
 
     # most_common() is a stable sort, so ties keep first-appearance order.
     vocabulary = tuple(word for word, _ in Counter(_IDENT.findall(text)).most_common())
-    visible = sum(len(s) - s.count(" ") - s.count("\t") for s in stripped)
-    symbols = sum(1 for s in stripped for ch in s if ch in SYMBOLS)
-    symbol_density = symbols / visible if visible else 0.0
+    symbol_density = _symbol_density(stripped)
     quality = _evaluate_quality(
         lines, stripped, quality_lines, tabs, spaces, symbol_density, definitions, ast_summary
     )

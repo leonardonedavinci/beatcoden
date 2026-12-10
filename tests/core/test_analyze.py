@@ -227,3 +227,44 @@ def test_abap_keywords_do_not_change_other_languages(analyze):
     abap = analyze(b"METHOD run.\nENDMETHOD.\n", language_hint="abap")
     assert [line.kind for line in python.lines] == ["code", "code"]
     assert [line.kind for line in abap.lines] == ["keyword", "keyword"]
+
+
+def test_abap_inferred_type_scores_like_an_explicit_table_type(analyze):
+    source = b"REPORT ztracks.\ntracks = VALUE #(\n  ( title = 'Anthem' ) )."
+    inferred = analyze(source, "abap").quality
+    explicit = analyze(source.replace(b"VALUE #(", b"VALUE ty_tracks("), "abap").quality
+    assert inferred.score == explicit.score == 1
+    assert inferred.syntax_penalty == 0
+
+
+def test_abap_literals_comments_and_template_expressions(analyze):
+    from codemusic.core.verdict import code_verdict
+
+    source = (
+        b"REPORT ztracks.\n"
+        b"WRITE |((|.\n"
+        b"WRITE 'don''t count (('.\n"
+        b"WRITE `a doubled `` quote and ((`.\n"
+        b'WRITE |\\| \\{ (( { strlen( |nested ((| ) }|. " ignore ((\n'
+    )
+    result = analyze(source, "abap")
+    assert result.quality.syntax_penalty == 0
+    assert code_verdict(result).code == "clean"
+    broken = source.replace(b"strlen( |nested ((| )", b"strlen( |nested ((|")
+    assert analyze(broken, "abap").quality.syntax_penalty > 0
+    assert analyze(b"WRITE |((((((((((((((((|.", "abap").quality.score == 1
+
+
+@pytest.mark.parametrize(("language", "source", "expected"), [
+    ("c", b"#include <stdio.h>\n/* multi\n * line */ int count;\n/* alone */",
+     [("code", "import"), ("comment", "comment"), ("code", "code"), ("comment", "comment")]),
+    ("sql", b"-- Counts all invoices\nSELECT '--literal'; -- trailing\n/* block */",
+     [("comment", "comment"), ("keyword", "code"), ("comment", "comment")]),
+    ("abap", b"* first column\n  * amount\n  \" note\nDATA(number) = 2.",
+     [("comment", "comment"), ("code", "code"), ("comment", "comment"), ("code", "code")]),
+    ("cobol", b"000100* A comment\n       *> free comment\n       DISPLAY '#'.",
+     [("comment", "comment"), ("comment", "comment"), ("code", "code")]),
+])
+def test_line_kind_and_role_use_the_language_comment_syntax(analyze, language, source, expected):
+    result = analyze(source, language)
+    assert [(line.kind, line.ast_role) for line in result.lines] == expected

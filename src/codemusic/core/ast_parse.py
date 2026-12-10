@@ -342,8 +342,51 @@ _LITERAL_NODES = frozenset({
     "interpreted_string_literal", "raw_string", "encapsed_string",
 })
 _INTERPOLATION_NODES = frozenset({"interpolation", "template_substitution"})
-_COMMENT_NODES = frozenset({"comment", "line_comment", "block_comment"})
+_COMMENT_NODES = frozenset({
+    "comment", "line_comment", "block_comment", "multiline_comment", "documentation_comment",
+    "line_outer_doc_comment", "block_outer_doc_comment", "xml_comment", "html_comment",
+    "js_comment", "inline_preproc_comment", "multiline_preproc_comment", "marginalia",
+    "shebang", "hash_bang_line",
+})
 _MASK_LITERAL = bytes(i if i in (10, 13) else 32 for i in range(256))
+
+# In code, only column-one stars and double quotes open comments. Doubled
+# delimiters belong to the quoted literal. Inside |...|, a backslash escapes
+# the next character and { switches back to ABAP (which may open another template).
+_ABAP_CODE_TOKEN = re.compile(
+    rb"""^\*.*|".*|'(?:''|[^'\n])*(?:'|$)|`(?:``|[^`\n])*(?:`|$)|[|}]""", re.M
+)
+_ABAP_TEMPLATE_TOKEN = re.compile(rb"\\[^\n]|[|{]")
+
+
+def _abap_quality_source(source: bytes) -> tuple[bytes, tuple[str, ...]]:
+    masked = bytearray(source)
+    comments = []
+    cursor = 0
+    templates = 0
+    literal_text = False
+    while cursor < len(source):
+        pattern = _ABAP_TEMPLATE_TOKEN if literal_text else _ABAP_CODE_TOKEN
+        token = pattern.search(source, cursor)
+        if literal_text:
+            stop = token.start() if token else len(source)
+            masked[cursor:stop] = source[cursor:stop].translate(_MASK_LITERAL)
+        if token is None:
+            break
+        value = token[0]
+        start, cursor = token.span()
+        if literal_text and value == b"{":
+            literal_text = False
+        elif not literal_text and templates and value == b"}":
+            literal_text = True
+        elif value != b"}":
+            masked[start:cursor] = value.translate(_MASK_LITERAL)
+            if value == b"|":
+                templates += -1 if literal_text else 1
+                literal_text = not literal_text
+            elif value.startswith((b'"', b"*")):
+                comments.append(value.decode("utf-8"))
+    return bytes(masked), tuple(comments)
 
 
 @dataclass(frozen=True)
@@ -956,9 +999,11 @@ def _count_parameters(node) -> int:
 
 def parse_ast(source_utf8: bytes, language: str, line_count: int) -> AstSummary:
     """Parse source code iteratively with tree-sitter and compute Cognitive Complexity."""
-    empty = tuple(AstLineInfo() for _ in range(line_count))
     ts_name = _TS_PARSER_MAP.get(language)
     if ts_name is None or line_count == 0:
+        quality_source, comments = (
+            _abap_quality_source(source_utf8) if language == "abap" else (None, ())
+        )
         return AstSummary(
             language=language,
             parser="heuristic",
@@ -970,11 +1015,14 @@ def parse_ast(source_utf8: bytes, language: str, line_count: int) -> AstSummary:
             branch_count=0,
             max_function_lines=0,
             max_parameters=0,
-            per_line=empty,
+            per_line=tuple(AstLineInfo() for _ in range(line_count)),
+            quality_source=quality_source,
+            comments=comments,
         )
 
     tree = Parser(_cached_language(ts_name)).parse(source_utf8)
     quality_source = bytearray(source_utf8)
+    uncommented = bytearray(source_utf8)
     comments = []
 
     roles = ["code"] * line_count
@@ -1015,7 +1063,9 @@ def parse_ast(source_utf8: bytes, language: str, line_count: int) -> AstSummary:
         if ntype in _COMMENT_NODES:
             start, stop = node.start_byte, node.end_byte
             comments.append(source_utf8[start:stop].decode("utf-8"))
-            quality_source[start:stop] = quality_source[start:stop].translate(_MASK_LITERAL)
+            masked = source_utf8[start:stop].translate(_MASK_LITERAL)
+            quality_source[start:stop] = uncommented[start:stop] = masked
+            continue
         elif ntype in _LITERAL_NODES:
             start = node.start_byte
             for child in node.named_children:
@@ -1082,9 +1132,12 @@ def parse_ast(source_utf8: bytes, language: str, line_count: int) -> AstSummary:
         for idx in range(len(children) - 1, -1, -1):
             stack.append((children[idx], next_nesting, next_bool_op))
 
+    # A trailing comment (or a block comment followed by code) leaves code on
+    # the row. Keep string literals here, even when they are the only code.
+    uncommented_lines = uncommented.split(b"\n")
     per_line = tuple(
         AstLineInfo(
-            role=roles[i],
+            role=roles[i] if uncommented_lines[i].strip() else "comment",
             depth=depths[i],
             cognitive=cognitive[i],
             has_error=has_error[i],

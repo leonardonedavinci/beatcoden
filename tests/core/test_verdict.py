@@ -76,10 +76,19 @@ def test_each_band_is_reachable_from_real_code(band):
     assert (verdict.title, verdict.line) in VERDICTS[band]
 
 
-def test_yaml_and_json_with_quoted_keys_are_not_judged_for_naming():
+def test_simple_yaml_gets_a_config_verdict():
     assert _verdict("name: demo\nversion: 1\nitems:\n  - one\n  - two\n", "yaml").code == (
         "config_calm"
     )
+
+
+def test_json_quality_score_reasons_and_verdict_agree():
+    source = b'{\n  "title": "After Hours",\n  "bpm": 120,\n  "tracks": [0, 4, 8, 12]\n}'
+    analysis = analyze_text(source)
+    quality = analysis.quality
+    assert quality.score == 1.0 and quality.naming_penalty == 0
+    assert quality.reasons == ("Clean structure keeps the rhythm steady and the melody in tune.",)
+    assert code_verdict(analysis).code == "config_calm"
 
 
 @pytest.mark.parametrize("band", sorted(VERDICTS))
