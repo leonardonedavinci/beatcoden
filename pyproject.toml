@@ -14,6 +14,7 @@ dependencies = [
     "fastapi>=0.115",
     "numpy>=1.26",
     "pygments>=2.17",
+    "pyyaml>=6",
     "scipy>=1.11",
     "tree-sitter>=0.25",
     "tree-sitter-language-pack>=1.29,<2",
@@ -33,11 +34,22 @@ codemusic = "codemusic.cli:main"
 [tool.setuptools.dynamic]
 version = { attr = "codemusic.__version__" }
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = [
+    "codemusic",
+    "codemusic.api",
+    "codemusic.core",
+    "codemusic.core.samples",
+    "codemusic.contract",
+]
+
+[tool.setuptools.package-dir]
+"" = "src"
+"codemusic.contract" = "docs"
 
 [tool.setuptools.package-data]
 codemusic = ["web/static/*", "web/static/fonts/*", "core/samples/*"]
+"codemusic.contract" = ["openapi.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

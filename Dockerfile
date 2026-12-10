@@ -10,6 +10,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY pyproject.toml uv.lock README.md LICENSE ./
+COPY docs/__init__.py docs/openapi.yaml ./docs/
 COPY src ./src
 
 # /data holds only the track counter (ADR 0004). A new named volume copies this owner.

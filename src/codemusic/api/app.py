@@ -1,7 +1,10 @@
 """Builds the FastAPI application. New routes are wired in ``create_app``."""
 
+from functools import cache
+from importlib.resources import files
 from pathlib import Path
 
+import yaml
 from fastapi import FastAPI
 
 from codemusic import __version__
@@ -16,14 +19,22 @@ from codemusic.api.tracks import router as tracks_router
 STATIC_DIR = Path(__file__).resolve().parent.parent / "web" / "static"
 
 
+@cache
+def api_contract() -> dict:
+    contract = files("codemusic.contract").joinpath("openapi.yaml")
+    return yaml.safe_load(contract.read_text(encoding="utf-8"))
+
+
 def create_app() -> FastAPI:
     app = FastAPI(title="beatcoden", version=__version__)
+    app.openapi = api_contract
     app.state.presence = Presence()
     app.state.generations = GenerationCounter.from_environment()
     register_error_handlers(app)
 
     # HEAD too: uptime monitors (UptimeRobot) check with HEAD by default.
-    @app.api_route("/healthz", methods=["GET", "HEAD"])
+    @app.get("/healthz")
+    @app.head("/healthz")
     async def healthz() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
 
