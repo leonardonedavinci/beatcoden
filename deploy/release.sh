@@ -9,12 +9,11 @@ URL=${CODEMUSIC_URL:?set CODEMUSIC_URL=https://<host>}
 git fetch -q origin
 SHA=$(git rev-parse --short=12 "$REF^{commit}")
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
-git -c core.autocrlf=false archive --format=tar.gz -o "$TMP/codemusic-$SHA.tar.gz" "$REF"
-git -c core.autocrlf=false show "$REF:deploy/deploy.sh" > "$TMP/deploy.sh"
+git -c core.autocrlf=false archive --format=tar.gz -o "$TMP/codemusic-$SHA.tar.gz" "$SHA"
 
-ssh "$HOST" 'mkdir -p codemusic/incoming'
-scp -q "$TMP/deploy.sh" "$HOST:codemusic/deploy.sh"
-scp -q "$TMP/codemusic-$SHA.tar.gz" "$HOST:codemusic/incoming/"
-ssh "$HOST" "cd ~/codemusic && bash deploy.sh $SHA incoming/codemusic-$SHA.tar.gz"
+incoming=$(ssh "$HOST" "mkdir -p codemusic/incoming && mktemp codemusic/incoming/$SHA.XXXXXXXX")
+scp -q "$TMP/codemusic-$SHA.tar.gz" "$HOST:$incoming"
+# Use this runner even for older refs: it knows how to restore the current release layout.
+ssh "$HOST" "bash -s -- '$SHA' '$incoming'" < "$(dirname "$0")/deploy.sh"
 
 curl -fsS "$URL/healthz"; echo

@@ -1,5 +1,4 @@
-# Copied to /home/deploy/codemusic/compose.yaml by deploy.sh. CODEMUSIC_TAG,
-# CODEMUSIC_PUBLIC_ORIGIN and CODEMUSIC_DONATE_URL come from .env there.
+# deploy.sh selects this release's manifest and image together in ~deploy/codemusic/.env.
 name: codemusic
 services:
   app:

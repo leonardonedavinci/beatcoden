@@ -27,6 +27,8 @@ jobs:
         run: uv run --locked --no-sync codemusic --warmup-grammars
       - name: Lint
         run: uv run --locked --no-sync ruff check .
+      - name: Test release rollback
+        run: bash tests/deploy/rollback.sh
       - name: Test
         run: |
           CODEMUSIC_CHROME="$(command -v google-chrome)"
