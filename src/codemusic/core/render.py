@@ -232,7 +232,7 @@ class _Renderer:
         left += rev_l * np.float32(wet)
         right += rev_r * np.float32(wet)
 
-    def music(self) -> tuple[np.ndarray, np.ndarray]:
+    def music(self, *, split: bool = False) -> tuple[np.ndarray, ...]:
         song, sr, step, bar_len = self.song, self.sr, self.step, self.bar
         left = synth.silence(self.total)
         right = synth.silence(self.total)
@@ -265,6 +265,13 @@ class _Renderer:
             _mix(left, start, notes[key], level * math.cos(angle))
             _mix(right, start, notes[key], level * math.sin(angle))
         self._echo(left, right)
+        lead = ()
+        if split:
+            # Reverb is linear. Applying it to both buses separately keeps the
+            # lead's tails out of the chord bus when the lead is muted.
+            self._reverb(left, right)
+            lead = (left, right)
+            left, right = synth.silence(self.total), synth.silence(self.total)
 
         fade = 2 * step
         chord_base = song.bass_root + 24
@@ -293,7 +300,7 @@ class _Renderer:
                     _mix(right, start + at * step, stabs[triad], STAB * 1.08)
 
         self._reverb(left, right)
-        return left, right
+        return (*lead, left, right)
 
     # -- master --------------------------------------------------------------
 
@@ -314,8 +321,8 @@ class _Renderer:
                 env[pos : pos + take] = np.minimum(env[pos : pos + take], duck[:take])
         return env
 
-    def write(self, out: wave.Wave_write) -> None:
-        out.setnchannels(2)
+    def write(self, out: wave.Wave_write, *, stems: bool = False) -> None:
+        out.setnchannels(6 if stems else 2)
         out.setsampwidth(2)
         out.setframerate(self.sr)
         self.checkpoint()
@@ -323,7 +330,7 @@ class _Renderer:
         self.checkpoint()
         bass = self.bass()
         self.checkpoint()
-        left, right = self.music()
+        *lead, left, right = self.music(split=stems)
         self.checkpoint()
 
         # Subtle warm vinyl crackle on clean Lo-Fi / Jazz-Hop tracks
@@ -337,7 +344,7 @@ class _Renderer:
         fade = min(self.total, int(self.sr * 0.35))
         if fade > 0:
             ramp = np.linspace(1.0, 0.0, fade, dtype=np.float32)
-            for bus in (drums, bass, left, right):
+            for bus in (drums, bass, *lead, left, right):
                 bus[-fade:] *= ramp
 
         pump_depth = _KIT_PUMP.get(self.kit_name, 0.65)
@@ -358,6 +365,18 @@ class _Renderer:
                 and pump_depth >= 0.22
                 and (end - start) == self.bar
             )
+            if stems:
+                # Interleaved drums, bass, lead L/R, chords L/R. Keep 12 dB
+                # headroom before the client's gain controls and tanh master.
+                envelope = (pump_fill if bars[index].fill else pump_normal) if can_pump else 1.0
+                frame = np.empty((end - start, 6), dtype="<i2")
+                for channel, bus in enumerate((drums, bass, *lead, left, right)):
+                    samples = bus[start:end] * (MASTER * 8192)
+                    if channel:
+                        samples *= envelope
+                    frame[:, channel] = np.clip(np.rint(samples), -32768, 32767)
+                out.writeframes(frame.tobytes())
+                continue
             if can_pump:
                 pump = pump_fill if bars[index].fill else pump_normal
                 mix_l = np.tanh(MASTER * (d + (b + lt) * pump))
@@ -372,7 +391,9 @@ class _Renderer:
             out.writeframes(stereo.tobytes())
 
 
-def render_wav(song: Song, is_cancelled: Callable[[], bool] | None = None) -> bytes:
+def render_wav(
+    song: Song, is_cancelled: Callable[[], bool] | None = None, *, stems: bool = False
+) -> bytes:
     def checkpoint() -> None:
         if is_cancelled is not None and is_cancelled():
             raise RenderCancelled
@@ -380,7 +401,7 @@ def render_wav(song: Song, is_cancelled: Callable[[], bool] | None = None) -> by
     checkpoint()
     with BytesIO() as data:
         with wave.open(data, "wb") as out:
-            _Renderer(song, SAMPLE_RATE, checkpoint).write(out)
+            _Renderer(song, SAMPLE_RATE, checkpoint).write(out, stems=stems)
         result = data.getvalue()
         checkpoint()
         return result

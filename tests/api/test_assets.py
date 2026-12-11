@@ -15,6 +15,9 @@ LINKED = [
     "prism-1.30.0.min.js",
     "syntax.js",
     "examples.js",
+    "mixer.js",
+    "code-dna.js",
+    "studio.css",
     "og.png",
     FONT,
 ]

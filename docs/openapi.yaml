@@ -10,13 +10,13 @@ paths:
   /api/v1/tracks:
     post:
       operationId: generateTrack
-      summary: Згенерувати стереотрек
+      summary: Згенерувати стереотрек або доріжки мікшера
       description: |
         Кожен запит виконує окрему генерацію в пам’яті. Однакові вхідні байти та налаштування дають побайтово однаковий WAV у тому самому середовищі. Після виявленого розриву під час рендеру сервер зупиняє роботу, відкидає частковий результат і звільняє робочі буфери.
       security: []
       responses:
         '200':
-          description: Повний WAV тривалістю 8–90 секунд, 44,1 кГц, 16 біт PCM, два канали.
+          description: WAV тривалістю 8–90 секунд, 44,1 кГц, 16 біт PCM. За замовчуванням стерео, зі stems=true шість каналів мікшера.
           headers:
             Cache-Control:
               required: true
@@ -71,6 +71,18 @@ paths:
       - $ref: '#/components/parameters/filename'
       - $ref: '#/components/parameters/repeat'
       - $ref: '#/components/parameters/browserId'
+      - name: stems
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+        description: |
+          Повертає WAV із фіксованим 44-байтовим заголовком PCM для мікшера.
+          Шість каналів у порядку ударні, бас, мелодія L/R, акорди L/R.
+          Для кожної сторони складіть ударні, бас, відповідну мелодію й акорди
+          з потрібною гучністю й застосуйте 32000 × tanh(сума / 8192).
+          Такий запит займає слот рендеру, але не збільшує лічильник треків.
       requestBody:
         $ref: '#/components/requestBodies/CodeSource'
   /api/v1/analyze:

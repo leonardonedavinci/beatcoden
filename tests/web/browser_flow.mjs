@@ -148,7 +148,8 @@ try {
   assert.equal(await page.evaluate(`fetch(${JSON.stringify(preview[0])}).then(r => r.ok && r.headers.get("content-type"))`), "image/png");
   assert.deepEqual(await page.evaluate(`[...document.scripts].filter((script) => script.src)
     .map((script) => new URL(script.src).pathname + " " + /^\\?v=[0-9a-f]{12}$/.test(new URL(script.src).search))`),
-    ["/prism-1.30.0.min.js true", "/syntax.js true", "/examples.js true"]);
+    ["/prism-1.30.0.min.js true", "/syntax.js true", "/examples.js true",
+      "/mixer.js true", "/code-dna.js true"]);
   assert.deepEqual(await page.evaluate(`(() => {
     const link = document.querySelector('header .github-link');
     return [link.href, link.target, link.rel, link.getBoundingClientRect().width > 0];
@@ -346,9 +347,10 @@ try {
   assert.ok(await page.evaluate(`(() => {
     const heading = document.querySelector('#track-heading').getBoundingClientRect();
     const exports = document.querySelector('#track-result .export-strip').getBoundingClientRect();
-    return exports.top >= heading.bottom && exports.top >= btnTransport.getBoundingClientRect().bottom &&
-      exports.bottom < dnaCanvas.getBoundingClientRect().top;
-  })()`), "Export controls must sit between playback and the timeline");
+    return exports.top >= heading.top - 10 && exports.bottom <= btnTransport.getBoundingClientRect().top &&
+      document.querySelector("#mixer").getBoundingClientRect().top > dnaCanvas.getBoundingClientRect().bottom &&
+      document.querySelector("#metrics").getBoundingClientRect().height > 0;
+  })()`), "Export controls belong in the header, with the mixer and analysis visible below the timeline");
   assert.ok(await page.evaluate(`(() => {
     const transport = document.querySelector('#track-result .transport');
     return transport.getBoundingClientRect().bottom <= dnaCanvas.getBoundingClientRect().top;
@@ -395,6 +397,43 @@ try {
   const pngPath = join(downloads, pngName);
   await until(() => existsSync(pngPath), "Export PNG was not downloaded");
   assert.equal(readFileSync(pngPath).subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  await until(() => page.evaluate("!document.querySelector('#coverBtn').disabled"), "Code DNA is missing");
+  const dnaName = await page.evaluate("'beatcoden-' + currentAnalysis.language + '-dna.png'");
+  await page.evaluate("document.querySelector('#coverBtn').click()");
+  assert.ok(await page.evaluate("document.querySelector('#coverDialog').open"));
+  await page.evaluate("document.querySelector('#save-cover').click(); document.querySelector('#close-cover').click()");
+  const dnaPath = join(downloads, dnaName);
+  await until(() => existsSync(dnaPath), "Code DNA export missing");
+  const coverBytes = readFileSync(dnaPath);
+  assert.deepEqual([coverBytes.readUInt32BE(16), coverBytes.readUInt32BE(20)], [1200, 1200]);
+  assert.ok(await page.evaluate(`(async () => {
+    const canvas = document.querySelector('#art');
+    const before = canvas.toDataURL();
+    await cover.render(currentAnalysis, finishedTrack.submittedText);
+    return before === canvas.toDataURL();
+  })()`), "The same input must reproduce the cover");
+  assert.equal(page.requests.length, 0, "Opening the cover must not request mixer audio");
+
+  await page.evaluate("document.querySelector('[aria-label=\"Solo Melody\"]').click()");
+  const stems = await acceptRequest(page);
+  assert.equal(new URL(stems.request.url).searchParams.get("stems"), "true");
+  assert.equal(stems.request.postData, first.request.postData);
+  await until(() => page.evaluate("originalGain?.gain.value === 0"), "Mixer never took over from stereo");
+  await page.evaluate("player.currentTime = currentAnalysis.timeline[0].time_s; btnTransport.click()");
+  await until(() => page.evaluate("!player.paused && audioCtx.state === 'running'"), "Mixer playback failed");
+  await page.evaluate("player.currentTime = currentAnalysis.timeline.at(-1).time_s");
+  await until(() => page.evaluate("!player.seeking && !player.paused"), "Mixer did not resume after seeking");
+  await page.evaluate("player.pause(); download.click()");
+  const mixPath = join(downloads, "beatcoden-mix.wav");
+  await until(() => existsSync(mixPath), "Mix WAV missing");
+  const mix = readFileSync(mixPath);
+  assert.equal(mix.readUInt16LE(22), 2);
+  assert.equal(mix.length, readFileSync(saved).length);
+  assert.ok(mix.subarray(44).some(Boolean) && !mix.equals(readFileSync(saved)));
+  await page.evaluate(`document.querySelector('[aria-label="Mute Melody"]').click();
+    document.querySelector('#mix-reset').click()`);
+  assert.ok(await page.evaluate("originalGain.gain.value === 1 && download.href === player.src"));
+  assert.equal(page.requests.length, 0, "The same mix must reuse its channels");
   await page.evaluate("document.querySelector('#track-player').load()");
   await until(async () => {
     const state = await page.evaluate(`(() => {
@@ -631,6 +670,19 @@ try {
   assert.equal(readFileSync(midiPath).subarray(0, 4).toString(), "MThd");
 
   const trackBeforeBusy = await page.evaluate(shared);
+  await page.evaluate("document.querySelector('[aria-label=\"Mute Drums\"]').click()");
+  await until(() => page.requests.length, "A new source must request its own channels");
+  const [unavailable] = page.requests.splice(0, 1);
+  assert.equal(header(unavailable.request, "X-Source-Filename"), "private%20sample.py");
+  await page.send("Fetch.fulfillRequest", {
+    requestId: unavailable.requestId, responseCode: 500,
+    responseHeaders: [{name: "Content-Type", value: "application/json"}],
+    body: Buffer.from(JSON.stringify({error: {code: "generation_failed"}})).toString("base64"),
+  });
+  await until(() => page.evaluate(`document.querySelector('#mix-reset').disabled &&
+    document.querySelector('#mix-status').textContent.includes("Original track restored") &&
+    originalGain.gain.value === 1`), "A failed channel request should restore the original mix");
+  assert.equal(await page.evaluate(shared), trackBeforeBusy);
   await page.evaluate(submit);
   await until(() => page.requests.length, "Replacement request did not start");
   const [rejected] = page.requests.splice(0, 1);
@@ -661,7 +713,8 @@ try {
   assert.equal(await page.evaluate(enablement), false);
   const waited = await acceptRequest(page);
   assert.equal(waited.request.postData, crowded.request.postData);
-  await until(() => page.evaluate(`${enablement} && document.querySelector('#status').textContent === ''`),
+  await until(() => page.evaluate(`${enablement} && document.querySelector('#status').textContent === '' &&
+    !btnTransport.disabled && !trackAnalysis.hidden`),
     "The retried generation did not finish");
   assert.equal(await page.evaluate(error), "");
 

@@ -24,6 +24,11 @@ def test_only_finished_tracks_are_counted(monkeypatch):
     assert _totals(client) == 1
 
     assert client.post("/api/v1/tracks", content=b"", headers=PLAIN).status_code == 400
+    stems = client.post("/api/v1/tracks?stems=true", content=b"x = 1", headers=PLAIN)
+    assert stems.status_code == 200 and stems.headers["content-type"] == "audio/wav"
+    assert stems.headers["cache-control"] == "no-store"
+    assert int.from_bytes(stems.content[22:24], "little") == 6
+    assert client.post("/api/v1/tracks?stems=true", content=b"", headers=PLAIN).status_code == 400
     assert client.post("/api/v1/midi", content=b"x = 1", headers=PLAIN).is_success
     assert client.post("/api/v1/analyze", content=b"x = 1", headers=PLAIN).is_success
     assert _totals(client) == 1

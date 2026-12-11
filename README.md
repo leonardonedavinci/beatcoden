@@ -29,6 +29,8 @@ and its quality decides how clean it sounds.
 - **Same code, same track.** The SHA-256 of your input is the only source of randomness, so a file always sounds the same.
 - **Code quality changes the sound.** Clean code grooves. Tangled branches, deep nesting and syntax errors detune the instruments, add dissonance and make the beat stumble. You also get a one-line verdict. It is a joke about the code, never about the person who wrote it.
 - **A small studio around it.** A note timeline where you can click a note to play from its line, five themes, looping, and export to **WAV**, **MIDI** and a **PNG** card. Share links rebuild the same track.
+- **Mix below the timeline.** Drag the drums, bass, melody and chords knobs. Hold Shift for finer control or double-click to return to 100%. M mutes a channel and S solos it. The first adjustment requests separate channels for the generated source. Further changes happen in your browser. **Mix WAV** saves your mix and **Reset mix** restores the original. MIDI and Share use the original arrangement.
+- **Code DNA.** Click the artwork next to Track analysis to open it and save a 1200×1200 PNG. Your browser draws the cover from code structure and notes. The image contains no source text or filename.
 - **Your code stays data.** It is never executed and never stored. [Details below.](#privacy)
 
 ## How code becomes music

@@ -844,27 +844,7 @@
     #track-result { display: grid; gap: 0.85rem; }
     #track-result[hidden] { display: none; }
 
-    .track-title,
-    .scope-head {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      gap: 0.55rem;
-    }
-    .track-title {
-      min-width: 0;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.2rem;
-    }
-    #track-genre {
-      min-height: 1.4em;
-      color: var(--ink-muted);
-      font: 500 0.83rem/1.4 "IBM Plex Sans", sans-serif;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    #track-genre[hidden] { display: block; visibility: hidden; }
+    .scope-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.55rem; }
     #track-label,
     #dna-now {
       overflow: hidden;
@@ -876,7 +856,8 @@
       text-align: left;
       color: var(--ink-muted);
       font: 500 0.74rem/1.3 "IBM Plex Sans", sans-serif;
-      min-height: 1.3em;
+      overflow-wrap: anywhere;
+      white-space: normal;
     }
 
     /* Recessed OLED Sound Passport + Live Oscilloscope */
@@ -889,58 +870,6 @@
       padding: 0.85rem;
       display: grid;
       gap: 0.8rem;
-    }
-
-    .passport-top {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 0.9rem;
-      align-items: center;
-    }
-
-    .score-box {
-      padding: 0.5rem 0.7rem;
-      border: 1px solid var(--sig-ok);
-      border-radius: var(--radius);
-      text-align: center;
-      font-family: "JetBrains Mono", monospace;
-      min-width: 4.2rem;
-    }
-    .score-box.score-warn { border-color: var(--sig-warn); }
-    .score-box.score-fault { border-color: var(--sig-err); }
-
-    .score-num {
-      display: block;
-      font-size: 1.45rem;
-      font-weight: 700;
-      line-height: 1.05;
-    }
-    .score-cap {
-      display: block;
-      font-size: 0.65rem;
-      color: var(--oled-muted);
-    }
-
-    .spec-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.28rem 0.9rem;
-      font-size: 0.78rem;
-    }
-
-    .spec-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 0.4rem;
-      border-bottom: 1px solid var(--oled-seam);
-      padding-bottom: 0.16rem;
-    }
-    .spec-k { color: var(--oled-muted); }
-    .spec-v { font-family: "JetBrains Mono", monospace; font-weight: 500; text-align: right; }
-
-    @media (max-width: 600px) {
-      .passport-top { align-items: start; gap: 0.65rem; }
-      .spec-grid { grid-template-columns: minmax(0, 1fr); }
     }
 
     /* Custom Hardware Transport Deck (replaces native browser audio bar) */
@@ -1090,24 +1019,6 @@
       font-size: 0.82rem;
     }
 
-    .track-analysis {
-      border: 1px solid var(--seam);
-      border-radius: var(--radius);
-    }
-
-    .track-analysis summary {
-      margin: 0;
-      padding: 0.65rem 0.8rem;
-      font-weight: 600;
-      font-size: 0.86rem;
-    }
-
-    .track-analysis .oled-console {
-      border: 0;
-      border-top: 1px solid var(--seam);
-      border-radius: 0 0 var(--radius) var(--radius);
-    }
-
     .export-strip {
       display: flex;
       flex-wrap: wrap;
@@ -1170,27 +1081,7 @@
     }
     .note-roll:has(#arrangement-empty:not([hidden])) canvas { cursor: default; }
     .analysis-recovery { justify-self: start; }
-    .analysis-recovery[hidden], .score-box[hidden] { display: none; }
-    .analysis-summary { cursor: pointer; }
-    #track-analysis > .verdict { margin-bottom: 0.55rem; }
-    .code-verdict {
-      display: grid;
-      gap: 0.18rem;
-      margin: 0 0 0.6rem;
-      padding: 0.6rem 0.8rem;
-      border: 1px solid var(--seam);
-      border-left: 4px solid var(--accent);
-      border-radius: var(--radius);
-      background: var(--recess);
-      color: var(--ink);
-    }
-    .code-verdict[hidden] { display: none; }
-    .code-verdict-kicker {
-      font: 600 0.68rem/1.2 "JetBrains Mono", monospace;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
+    .analysis-recovery[hidden] { display: none; }
     .code-verdict-title {
       font: 700 1.12rem/1.25 "Space Grotesk", sans-serif;
       overflow-wrap: anywhere;
@@ -1202,7 +1093,7 @@
       color: var(--ink-muted);
       overflow-wrap: anywhere;
     }
-    #track-analysis.is-text .passport-top { grid-template-columns: minmax(0, 1fr); }
+
     .line-coverage { margin: 0; font-size: 0.78rem; color: var(--oled-muted); }
     [data-theme="session"] .line-coverage { color: var(--ink-muted); }
     #dna-canvas:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
@@ -1271,20 +1162,11 @@
     }
     [data-theme="session"] .scope-head,
     [data-theme="session"] .legend,
-    [data-theme="session"] .spec-k,
-    [data-theme="session"] .score-cap,
     [data-theme="session"] .note-inspector p,
     [data-theme="session"] .reasons {
       color: var(--ink-muted);
     }
     [data-theme="session"] .note-line:hover:not(:disabled) { color: var(--accent-bevel); }
-    [data-theme="session"] .spec-row { border-color: var(--seam); }
-    [data-theme="session"] .score-box {
-      background: var(--keycap);
-      border-color: var(--note-clean);
-    }
-    [data-theme="session"] .score-box.score-warn { border-color: var(--note-branch); }
-    [data-theme="session"] .score-box.score-fault { border-color: var(--note-error); }
     [data-theme="session"] #dna-canvas,
     [data-theme="session"] #scope-canvas {
       border-color: var(--roll-major);
@@ -1308,20 +1190,11 @@
     [data-theme="spectrum"] .bay {
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
-    [data-theme="spectrum"] .score-box {
-      background: var(--oled-surface);
-      border-color: var(--sig-ok);
-    }
-    [data-theme="spectrum"] .score-box.score-warn { border-color: var(--sig-warn); }
-    [data-theme="spectrum"] .score-box.score-fault { border-color: var(--sig-err); }
     [data-theme="spectrum"] .scope-head { color: var(--oled-ink); }
     [data-theme="spectrum"] .playhead {
       box-shadow: 0 0 7px rgba(245, 196, 81, 0.55);
     }
-    @container (max-width: 32rem) {
-      .spec-grid { grid-template-columns: minmax(0, 1fr); }
-    }
-    @container (max-width: 26rem) {
+    @container (max-width: 23rem) {
       .transport {
         grid-template-columns: auto minmax(0, 1fr);
         grid-template-areas: "actions clock" "tempo seek";
@@ -1375,6 +1248,7 @@
       .btn-play.ready-cue:not(:disabled)::after { animation: none; content: none; }
     }
   </style>
+  <link rel="stylesheet" href="/studio.css">
 </head>
 <body>
   <header class="rail">
@@ -1567,11 +1441,23 @@ for (const line of describe(tonight)) {
     <div class="arrangement-slot">
       <div class="bay track-bay">
         <section id="track-result" hidden aria-labelledby="track-heading">
-          <div class="track-header">
-            <div class="track-title">
+          <div class="arr-head">
+            <div class="arr-meta">
               <h2 class="bay-heading" id="track-heading">Arrangement</h2>
               <span id="track-genre" hidden></span>
               <span id="track-label" role="status"></span>
+            </div>
+            <div class="export-strip" role="group" aria-label="Export track">
+              <a id="track-download" class="keycap keycap-accent" download="beatcoden-track.wav"
+                 aria-label="Download WAV at 44.1 kHz" title="Download WAV at 44.1 kHz">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M8 2v8m0 0l-3-3m3 3l3-3M2.5 13h11"/>
+                </svg>
+                <span id="wav-label">WAV</span>
+              </a>
+              <button type="button" class="keycap" id="btn-midi" aria-label="Export MIDI" disabled>MIDI</button>
+              <button type="button" class="keycap" id="btn-share-card" aria-label="Export PNG" disabled>PNG</button>
+              <button type="button" class="keycap" id="btn-share-link" aria-label="Copy link containing the source code and track settings" title="Copy a link containing the source code and track settings" disabled>Share code</button>
             </div>
           </div>
 
@@ -1590,19 +1476,6 @@ for (const line of describe(tonight)) {
             <input type="range" class="scrub-track" id="scrub-track" min="0" max="0" step="0.1"
                    value="0" disabled aria-label="Playback position">
             <span class="timecode" id="timecode">00:00.0 / 00:00.0</span>
-          </div>
-
-          <div class="export-strip" role="group" aria-label="Export track">
-            <a id="track-download" class="keycap keycap-accent" download="beatcoden-track.wav"
-               aria-label="Download WAV at 44.1 kHz" title="Download WAV at 44.1 kHz">
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                <path d="M8 2v8m0 0l-3-3m3 3l3-3M2.5 13h11"/>
-              </svg>
-              WAV
-            </a>
-            <button type="button" class="keycap" id="btn-midi" aria-label="Export MIDI" disabled>MIDI</button>
-            <button type="button" class="keycap" id="btn-share-card" aria-label="Export PNG" disabled>PNG</button>
-            <button type="button" class="keycap" id="btn-share-link" aria-label="Copy link containing the source code and track settings" title="Copy a link containing the source code and track settings" disabled>Share code</button>
           </div>
 
           <div class="oled-console">
@@ -1642,38 +1515,65 @@ for (const line of describe(tonight)) {
             </section>
           </div>
 
-          <div id="track-analysis" hidden>
-            <section class="code-verdict" id="code-verdict" aria-label="Code verdict" hidden>
-              <span class="code-verdict-kicker">Code verdict</span>
-              <strong class="code-verdict-title" id="code-verdict-title"></strong>
-              <p class="code-verdict-line" id="code-verdict-line"></p>
-            </section>
-            <p class="verdict" id="sound-verdict" hidden></p>
-            <details class="track-analysis" id="analysis-details">
-              <summary class="analysis-summary">Track analysis</summary>
-              <div class="oled-console">
-                <div class="passport-top">
-                  <div class="score-box" id="score-ring">
-                    <span class="score-num" id="score-num"></span>
-                    <span class="score-cap">QUALITY</span>
-                  </div>
-                  <div class="spec-grid">
-                    <div class="spec-row"><span class="spec-k">Language</span><span class="spec-v" id="meta-lang"></span></div>
-                    <div class="spec-row"><span class="spec-k">Genre</span><span class="spec-v" id="meta-genre"></span></div>
-                    <div class="spec-row"><span class="spec-k">Key</span><span class="spec-v" id="meta-tempo"></span></div>
-                    <div class="spec-row"><span class="spec-k">Duration</span><span class="spec-v" id="meta-dur"></span></div>
-                    <div class="spec-row"><span class="spec-k">Cognitive</span><span class="spec-v" id="meta-cog"></span></div>
-                    <div class="spec-row"><span class="spec-k">Syntax errors</span><span class="spec-v" id="meta-err"></span></div>
-                  </div>
-                </div>
-                <ul class="reasons" id="quality-reasons" hidden></ul>
-              </div>
-            </details>
-          </div>
+          <section id="mixer" aria-labelledby="mixer-heading">
+            <div class="mixhead">
+              <h3 id="mixer-heading">Mixer</h3>
+              <span>M · Mute &nbsp; S · Solo</span>
+              <button type="button" class="keycap" id="mix-reset" disabled>↺ Reset mix</button>
+            </div>
+            <div class="channels"></div>
+            <p id="mix-status" role="status"></p>
+          </section>
+
+          <section id="track-analysis" hidden aria-labelledby="analysis-heading">
+            <div class="analysis-title">
+              <h3 id="analysis-heading">Track analysis</h3>
+              <span id="quality"></span>
+            </div>
+            <div id="metrics"></div>
+            <div class="verdict-copy">
+              <section id="code-verdict" aria-label="Code verdict" hidden>
+                <strong class="code-verdict-title" id="code-verdict-title"></strong>
+                <p class="code-verdict-line" id="code-verdict-line"></p>
+              </section>
+              <p class="verdict" id="sound-verdict" hidden></p>
+            </div>
+            <ul class="reasons" id="quality-reasons" hidden></ul>
+            <button type="button" id="coverBtn" disabled title="Open Code DNA cover" aria-haspopup="dialog">
+              <canvas id="mini" width="320" height="320" aria-hidden="true"></canvas>
+              <span>Code DNA <span aria-hidden="true">↗</span></span>
+            </button>
+          </section>
         </section>
       </div>
     </div>
   </main>
+
+  <template id="mix-channel">
+    <div class="channel">
+      <label></label>
+      <div class="dial" title="Drag up or down. Hold Shift for fine adjustment. Double-click to reset.">
+        <span class="cap"></span>
+        <input aria-orientation="vertical" type="range" min="0" max="125" value="100" step="1">
+      </div>
+      <output></output>
+      <div class="keys">
+        <button type="button" class="keycap" aria-pressed="false">M</button>
+        <button type="button" class="keycap" aria-pressed="false">S</button>
+      </div>
+    </div>
+  </template>
+  <dialog id="coverDialog" aria-labelledby="dialogTitle">
+    <div class="dialogtop">
+      <strong id="dialogTitle">Code DNA</strong>
+      <button type="button" class="keycap" id="close-cover" aria-label="Close preview" autofocus>✕</button>
+    </div>
+    <canvas id="art" width="1200" height="1200" aria-label="Track artwork"></canvas>
+    <div class="dialogbottom">
+      <span>1200 × 1200 · PNG</span>
+      <button type="button" class="keycap" id="save-cover">Save PNG ↓</button>
+    </div>
+  </dialog>
 
   <footer class="statusbar">
     <span id="status-bar-left">44.1 kHz / 16-bit stereo</span>
@@ -1688,6 +1588,8 @@ for (const line of describe(tonight)) {
   <script src="/prism-1.30.0.min.js" data-manual></script>
   <script src="/syntax.js"></script>
   <script src="/examples.js"></script>
+  <script src="/mixer.js"></script>
+  <script src="/code-dna.js"></script>
   <script>
     const form = document.getElementById("track-form");
     const editor = document.getElementById("source-text");
@@ -1762,6 +1664,21 @@ for (const line of describe(tonight)) {
     let rafId = 0;
     let audioCtx = null;
     let analyserNode = null;
+    let originalGain = null;
+    const cover = isBrowser ? createCodeDNA() : null;
+    const mixer = isBrowser ? createMixer({
+      player, download,
+      getTrack: () => finishedTrack,
+      getAudio() {
+        ensureAudioAnalyser();
+        return {ctx: audioCtx, original: originalGain, analyser: analyserNode};
+      },
+      async fetchStems(track, signal) {
+        const response = await postSource("/api/v1/tracks", {...track, stems: true}, signal, await getBrowserId());
+        await requireResponse(response, "audio/wav", "Could not load channels. Original track restored.");
+        return response.arrayBuffer();
+      },
+    }) : null;
     let scopeBuffer = null;
 
     const preview = isBrowser ? document.getElementById("syntax-preview") : null;
@@ -1912,7 +1829,8 @@ for (const line of describe(tonight)) {
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 512;
         scopeBuffer = new Uint8Array(analyserNode.frequencyBinCount);
-        src.connect(analyserNode);
+        originalGain = audioCtx.createGain();
+        src.connect(originalGain).connect(analyserNode);
         analyserNode.connect(audioCtx.destination);
       } catch {
         analyserNode = null;
@@ -2138,7 +2056,8 @@ for (const line of describe(tonight)) {
         ctx.rect(x, 0, width, 22);
         ctx.clip();
         ctx.fillStyle = palette.getPropertyValue("--roll-heading");
-        ctx.fillText(section.name, x + 5, 15);
+        const label = ctx.measureText(section.name).width <= width - 6 ? section.name : section.name[0].toUpperCase();
+        if (width >= 12) ctx.fillText(label, x + 3, 15);
         ctx.restore();
       });
 
@@ -2265,19 +2184,21 @@ for (const line of describe(tonight)) {
       const inputLines = analysis.stats.nonblank_lines;
       lineCoverage.hidden = mappedLines >= inputLines;
       lineCoverage.textContent = `${mappedLines} of ${inputLines} source lines have notes`;
-      trackAnalysis.classList.toggle("is-text", !hasScore);
-      const ring = document.getElementById("score-ring");
-      ring.hidden = !hasScore;
-      ring.className = "score-box" + (score < 45 ? " score-fault" : score < 80 ? " score-warn" : "");
-      document.getElementById("score-num").textContent = String(score);
-      document.getElementById("meta-lang").textContent = `${analysis.language} (${analysis.parser})`;
-      document.getElementById("meta-genre").textContent = analysis.genre;
-      document.getElementById("meta-tempo").textContent = `${analysis.root} ${analysis.scale}`;
-      document.getElementById("meta-dur").textContent = `${analysis.duration_seconds.toFixed(1)} s`;
-      document.getElementById("meta-cog").textContent = String(analysis.quality.cognitive_complexity);
-      document.getElementById("meta-err").textContent = String(analysis.quality.syntax_errors);
-      document.getElementById("meta-cog").parentElement.hidden = !hasScore;
-      document.getElementById("meta-err").parentElement.hidden = !hasScore;
+      document.getElementById("quality").textContent = hasScore ? `Quality ${score}/100` : "";
+      const metrics = [
+        analysis.language.toUpperCase(), `${analysis.root} ${analysis.scale}`,
+        `${analysis.duration_seconds.toFixed(1)} s`, `${inputLines} lines`,
+        `${analysis.timeline.length} notes`, `${analysis.bars} bars`,
+      ];
+      if (hasScore) metrics.push(`Complexity ${analysis.quality.cognitive_complexity}`,
+        `Syntax errors ${analysis.quality.syntax_errors}`);
+      document.getElementById("metrics").title = `Parser: ${analysis.parser}`;
+      document.getElementById("metrics").replaceChildren(...metrics.map(text => {
+        const span = document.createElement("span");
+        span.textContent = text;
+        return span;
+      }));
+      void cover.render(analysis, finishedTrack.submittedText);
 
       if (statusBarLeft) {
         const scoreLabel = hasScore ? ` · QUALITY ${score}/100` : "";
@@ -2299,7 +2220,7 @@ for (const line of describe(tonight)) {
         li.textContent = reason;
         reasonsList.appendChild(li);
       }
-      reasonsList.hidden = !reasonsList.childElementCount;
+      reasonsList.hidden = !reasonsList.childElementCount || score === 100;
 
       drawScope();
       playhead.style.left = "0%";
@@ -2329,6 +2250,8 @@ for (const line of describe(tonight)) {
     }
 
     function clearAnalysis() {
+      cover?.clear();
+      mixer?.resetTrack();
       currentAnalysis = null;
       activeLineNumber = -1;
       firstNoteByLine.clear();
@@ -2437,8 +2360,9 @@ for (const line of describe(tonight)) {
       return navigator.locks?.request(presenceKey, updateIdentity) ?? updateIdentity();
     }
 
-    function postSource(path, {submittedText, lang, filename, repeat}, signal, renderBrowserId) {
+    function postSource(path, {submittedText, lang, filename, repeat, stems}, signal, renderBrowserId) {
       const params = [];
+      if (stems) params.push("stems=true");
       if (lang && lang !== "auto") params.push(`lang=${encodeURIComponent(lang)}`);
       if (repeat) params.push("repeat=true");
       const url = params.length ? `${path}?${params.join("&")}` : path;
@@ -2943,6 +2867,7 @@ for (const line of describe(tonight)) {
 
       // Keyboard shortcuts (Ctrl+Enter to synthesize, Space to play/pause outside inputs)
       window.addEventListener("keydown", (event) => {
+        if (document.getElementById("coverDialog").open) return;
         if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
           event.preventDefault();
           form.requestSubmit();

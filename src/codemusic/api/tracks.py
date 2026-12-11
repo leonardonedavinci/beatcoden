@@ -35,6 +35,7 @@ def _render_track(
     language_hint: str | None = None,
     filename: str | None = None,
     repeat: bool = False,
+    stems: bool = False,
 ) -> bytes:
     if stop.is_set():
         raise RenderCancelled
@@ -45,6 +46,8 @@ def _render_track(
     if stop.is_set():
         raise RenderCancelled
     logger.info("track_render_started")
+    if stems:
+        return render_wav(score, stop.is_set, stems=True)
     return render_wav(score, stop.is_set)
 
 
@@ -76,6 +79,7 @@ async def _render_request(
     language_hint: str | None = None,
     filename: str | None = None,
     repeat: bool = False,
+    stems: bool = False,
 ) -> bytes | None:
     stop = Event()
     disconnected_at: float | None = None
@@ -95,7 +99,7 @@ async def _render_request(
         tasks.start_soon(watch_disconnect)
         try:
             wav = await run_in_threadpool(
-                _render_track, source, stop, language_hint, filename, repeat
+                _render_track, source, stop, language_hint, filename, repeat, stems
             )
         except Exception as error:
             failure = error
@@ -143,6 +147,7 @@ async def generate_track(
     filename: SourceFilename = None,
     repeat: bool = False,
     browser_id: BrowserId = None,
+    stems: bool = False,
 ) -> Response:
     started = perf_counter()
     with track_generation(browser_id):
@@ -153,6 +158,7 @@ async def generate_track(
                 language_hint=lang,
                 filename=unquote(filename) if filename else None,
                 repeat=repeat,
+                stems=stems,
             )
         except CodemusicError:
             raise
@@ -162,7 +168,8 @@ async def generate_track(
 
     if wav is None:
         return Response(status_code=499)
-    request.app.state.generations.increment()
+    if not stems:
+        request.app.state.generations.increment()
     logger.info("track_render_completed elapsed_ms=%.3f", (perf_counter() - started) * 1000)
     return Response(wav, media_type="audio/wav", headers={"Cache-Control": "no-store"})
 
