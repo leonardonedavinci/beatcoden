@@ -22,6 +22,16 @@ and its quality decides how clean it sounds.
 
 </div>
 
+## Listen to sample tracks
+
+These full-length MP3s come from the studio's built-in code examples. To change the code and make your own version, load the same example from **Examples** at [beatcoden.com](https://beatcoden.com).
+
+| Track | Language | Genre | Listen |
+|---|---|---|---|
+| Rainy cafe | Python | Lo-Fi Beats | [MP3 · 42 s](docs/tracks/rainy-cafe.mp3?raw=true) |
+| Neon highway | C# | Outrun Synthwave | [MP3 · 33 s](docs/tracks/neon-highway.mp3?raw=true) |
+| Reactor core | Rust | Industrial DarkSynth | [MP3 · 33 s](docs/tracks/reactor-core.mp3?raw=true) |
+
 ## What it does
 
 - **Any code becomes a track.** Paste it, open a file, drop it on the editor, or load one from a public GitHub repo or gist.
