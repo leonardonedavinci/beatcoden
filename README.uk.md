@@ -22,6 +22,16 @@
 
 </div>
 
+## Готові треки
+
+Ці повні MP3-треки створені з вбудованих прикладів студії. Щоб відредагувати код і зробити свою версію, відкрий той самий приклад у меню **Examples** на [beatcoden.com](https://beatcoden.com).
+
+| Трек | Мова | Жанр | Слухати |
+|---|---|---|---|
+| Rainy cafe | Python | Lo-Fi Beats | [MP3 · 42 с](docs/tracks/rainy-cafe.mp3?raw=true) |
+| Neon highway | C# | Outrun Synthwave | [MP3 · 33 с](docs/tracks/neon-highway.mp3?raw=true) |
+| Reactor core | Rust | Industrial DarkSynth | [MP3 · 33 с](docs/tracks/reactor-core.mp3?raw=true) |
+
 ## Що воно робить
 
 - **Будь-який код стає треком.** Встав його, відкрий файл, перетягни його в редактор або завантаж із публічного репозиторію чи gist на GitHub.
